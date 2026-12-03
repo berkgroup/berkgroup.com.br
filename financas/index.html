@@ -264,16 +264,9 @@ tr:hover td{background:rgba(255,255,255,.015)}
 <section id="v-config" class="hidden">
   <div class="grid g2">
     <div class="card">
-      <h3>Salvar no GitHub</h3>
-      <p class="note mb">Cada salvamento grava <code>financas/data.json</code> no repositório. O token fica só neste aparelho (localStorage), nunca vai para o repositório.</p>
-      <form id="ghForm" class="fgrid" style="grid-template-columns:1fr 1fr">
-        <div><label>Usuário / organização</label><input id="gh_owner" placeholder="ex.: barkgroup"></div>
-        <div><label>Repositório</label><input id="gh_repo" placeholder="financas"></div>
-        <div><label>Branch</label><input id="gh_branch" placeholder="main"></div>
-        <div><label>Token (fine-grained, Contents: read/write)</label><input id="gh_token" type="password" placeholder="github_pat_…"></div>
-        <div style="grid-column:span 2"><label>Chave Finnhub (opcional, IBM em tempo real)</label><input id="fh_key" type="password" placeholder="deixe vazio para usar quotes.json"></div>
-        <div class="row" style="grid-column:span 2"><span class="note" id="ghStatus"></span><span class="spacer"></span><button class="btn btn-p btn-sm">Salvar configuração</button></div>
-      </form>
+      <h3>Onde os dados ficam</h3>
+      <p class="note">Cada "Salvar" grava na planilha Google <b>Finanças - Site (dados)</b> (abas Patrimônio e Boletos). A cada 15 min o GitHub recebe uma cópia em <code>financas/data.json</code>, que serve de histórico e backup.</p>
+      <p class="note" style="margin-top:14px" id="sheetLink"></p>
     </div>
     <div class="card">
       <h3>Backup</h3>
@@ -292,8 +285,8 @@ tr:hover td{background:rgba(255,255,255,.015)}
 
 <script>
 /* ================= config ================= */
-const DATA_FILE = 'data.json';            // relativo ao site
-const REPO_PATH = 'financas/data.json';   // caminho no repositório
+const DATA_FILE = 'data.json';   // cópia no GitHub (sincronizada por Action)
+const API_URL = 'https://script.google.com/macros/s/AKfycbzdWDSKGKwYgGNLKMvMPCXWG6gxARE9Y9epTjCck3XyhzD0OhWa5j2OZLCzdvXra81x/exec';   // Apps Script: lê/grava os dados
 const QUOTES_FILE = 'quotes.json';
 
 const ASSETS = [
@@ -350,40 +343,36 @@ const toB64 = buf => { const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.le
 const S = { data:null, withPass:true, range:3, quote:'ibmUsd', charts:{}, live:{}, editDate:null, editB:null };
 const rows = () => S.data.patrimonio;
 const last = () => rows()[rows().length-1];
-const gh = () => { const d={owner:'berkgroup',repo:'berkgroup.com.br',branch:'main'}; try { return {...d, ...JSON.parse(localStorage.getItem('fin.gh')||'{}')}; } catch { return d; } };
 
 /* ================= load ================= */
 (async function load(){
-  let remote=null, local=null;
-  try { const r = await fetch(DATA_FILE+'?t='+Date.now(), {cache:'no-store'}); if(r.ok) remote = await r.json(); } catch {}
+  let api=null, gh=null, local=null;
+  try { const r = await fetch(API_URL, {cache:'no-store'}); if(r.ok) api = await r.json(); } catch {}
+  if(!api?.patrimonio){ try { const r = await fetch(DATA_FILE+'?t='+Date.now(), {cache:'no-store'}); if(r.ok) gh = await r.json(); } catch {} }
   try { local = JSON.parse(localStorage.getItem('fin.cache')||'null'); } catch {}
-  S.data = (remote && local) ? ((local.updatedAt||'') > (remote.updatedAt||'') ? local : remote) : (remote || local);
-  if(!S.data){ document.querySelector('main').innerHTML='<div class="card">Não consegui carregar '+DATA_FILE+'.</div>'; return; }
+  const cands=[api?.patrimonio?api:null, gh, local].filter(Boolean);
+  S.data = cands.sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''))[0];
+  if(!S.data){ document.querySelector('main').innerHTML='<div class="card">Não consegui carregar os dados.</div>'; return; }
   S.data.boletos ??= {mes:new Date().toISOString().slice(0,7), itens:[], historico:[]};
   boot();
+  const unsynced = !api?.patrimonio || (local && (local.updatedAt||'') > (api.updatedAt||''));
+  if(unsynced) persist('sync');   // primeira carga ou alteração offline: envia para a planilha
 })();
 
 /* ================= persist ================= */
 let saveTimer=null;
-function persistSoon(msg){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>persist(msg), 1500); }
+function persistSoon(msg){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>persist(msg), 1200); }
 async function persist(msg){
   S.data.updatedAt = new Date().toISOString();
   localStorage.setItem('fin.cache', JSON.stringify(S.data));
-  const g = gh();
-  if(!g.token){ toast('Salvo só neste navegador. Cole o token do GitHub em Configurações para publicar.', true); renderMeta(); return; }
   try {
-    const api = `https://api.github.com/repos/${g.owner}/${g.repo}/contents/${REPO_PATH}`;
-    const H = {Authorization:'Bearer '+g.token, Accept:'application/vnd.github+json'};
-    let sha;
-    const cur = await fetch(api+'?ref='+g.branch+'&t='+Date.now(), {headers:H, cache:'no-store'});
-    if(cur.ok) sha = (await cur.json()).sha; else if(cur.status!==404) throw new Error('GitHub '+cur.status);
-    const content = toB64(te.encode(JSON.stringify(S.data, null, 1)));
-    const put = await fetch(api, {method:'PUT', headers:{...H,'Content-Type':'application/json'},
-      body: JSON.stringify({message: msg||'Atualiza dados', content, sha, branch:g.branch})});
-    if(!put.ok) throw new Error('GitHub '+put.status+' '+(await put.text()).slice(0,120));
-    toast('✓ Salvo no GitHub (o site atualiza em ~1 min)');
-  } catch(err){ toast('Salvo neste navegador, mas falhou no GitHub: '+err.message, true); }
-  renderMeta();
+    const r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(S.data)});
+    const j = await r.json();
+    if(!j.ok) throw new Error(j.error||'erro');
+    if(j.planilha) localStorage.setItem('fin.sheet', j.planilha);
+    if(msg!=='sync') toast('✓ Salvo');
+  } catch(err){ toast('Salvo neste navegador; falhou ao enviar ('+err.message+'). Tento de novo ao reabrir.', true); }
+  renderMeta(); renderConfig();
 }
 
 /* ================= live quotes ================= */
@@ -399,15 +388,10 @@ async function fetchLive(){
     const j = await (await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true')).json();
     L.btc = {v:j.bitcoin.usd, chg:j.bitcoin.usd_24h_change/100, src:'CoinGecko', ts:Date.now()};
   } catch {} }
-  const key = gh().finnhub;
-  if(key){ try {
-    const j = await (await fetch('https://finnhub.io/api/v1/quote?symbol=IBM&token='+encodeURIComponent(key))).json();
-    if(j && j.c) L.ibm = {v:j.c, chg:j.dp/100, src:'Finnhub', ts:j.t*1000};
-  } catch {} }
   try {
     const q = await (await fetch(QUOTES_FILE+'?t='+Date.now(), {cache:'no-store'})).json();
     const ts = Date.parse(q.updatedAt);
-    if(!L.ibm || L.ibm.src!=='Finnhub') if(q.ibm) L.ibm = {v:q.ibm.price, chg:q.ibm.prevClose? q.ibm.price/q.ibm.prevClose-1 : null, src:'Yahoo (GitHub Action)', ts};
+    if(q.ibm) L.ibm = {v:q.ibm.price, chg:q.ibm.prevClose? q.ibm.price/q.ibm.prevClose-1 : null, src:'Yahoo (GitHub Action)', ts};
     if(!L.usd && q.usdbrl) L.usd = {v:q.usdbrl.price, chg:q.usdbrl.prevClose? q.usdbrl.price/q.usdbrl.prevClose-1:null, src:'Yahoo', ts};
     if(!L.btc && q.btcusd) L.btc = {v:q.btcusd.price, chg:q.btcusd.prevClose? q.btcusd.price/q.btcusd.prevClose-1:null, src:'Yahoo', ts};
   } catch {}
@@ -676,19 +660,10 @@ $('#bNext').onclick=()=>{ const b=$('#bNext'); if(!b.dataset.arm){ b.dataset.arm
 
 /* ================= config ================= */
 function renderConfig(){
-  const g=gh(); $('#gh_owner').value=g.owner||''; $('#gh_repo').value=g.repo; $('#gh_branch').value=g.branch||'main'; $('#gh_token').value=g.token||''; $('#fh_key').value=g.finnhub||'';
-  $('#ghStatus').textContent = g.token ? '✓ GitHub configurado neste aparelho' : 'Não configurado: os salvamentos ficam só neste navegador.';
+  const u=localStorage.getItem('fin.sheet'); $('#sheetLink').innerHTML = u ? `<a href="${esc(u)}" target="_blank" style="color:var(--acc2)">Abrir a planilha ↗</a>` : '';
   renderMeta();
 }
 function renderMeta(){ $('#metaInfo').textContent = S.data?.updatedAt ? 'Última gravação dos dados: '+new Date(S.data.updatedAt).toLocaleString('pt-BR') : ''; }
-$('#ghForm').addEventListener('submit', async e=>{
-  e.preventDefault();
-  const g={owner:$('#gh_owner').value.trim(), repo:$('#gh_repo').value.trim(), branch:$('#gh_branch').value.trim()||'main', token:$('#gh_token').value.trim(), finnhub:$('#fh_key').value.trim()};
-  localStorage.setItem('fin.gh', JSON.stringify(g));
-  if(g.token){ try { const r=await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}`,{headers:{Authorization:'Bearer '+g.token}}); const j=await r.json();
-    toast(r.ok && j.permissions?.push ? '✓ Acesso de escrita confirmado' : 'Token sem acesso de escrita a esse repositório', !(r.ok&&j.permissions?.push)); } catch { toast('Não consegui falar com o GitHub', true); } }
-  renderConfig(); fetchLive();
-});
 function download(name, text, type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 $('#expJson').onclick=()=>download('financas-backup-'+new Date().toISOString().slice(0,10)+'.json', JSON.stringify(S.data,null,1), 'application/json');
 $('#expCsv').onclick=()=>{
