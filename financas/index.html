@@ -265,7 +265,7 @@ tr:hover td{background:rgba(255,255,255,.015)}
   <div class="grid g2">
     <div class="card">
       <h3>Onde os dados ficam</h3>
-      <p class="note">Cada "Salvar" grava na planilha Google <b>Finanças - Site (dados)</b> (abas Patrimônio e Boletos). A cada 15 min o GitHub recebe uma cópia em <code>financas/data.json</code>, que serve de histórico e backup.</p>
+      <p class="note">O site lê e grava direto na sua planilha <b>Finanças - Controle</b> (abas Finanças e Boletos). Editou na planilha? Recarregue o site. Ao salvar uma quinzena nova, a linha copia as fórmulas da anterior e só os campos que você mudou viram valor fixo. A cada 15 min o GitHub recebe uma cópia em <code>financas/data.json</code> (backup).</p>
       <p class="note" style="margin-top:14px" id="sheetLink"></p>
     </div>
     <div class="card">
@@ -340,39 +340,39 @@ const sumAssets = r => ASSETS.reduce((s,a)=>s+(r[a.k]||0),0);
 /* ================= state ================= */
 const te=new TextEncoder();
 const toB64 = buf => { const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); };
-const S = { data:null, withPass:true, range:3, quote:'ibmUsd', charts:{}, live:{}, editDate:null, editB:null };
+const S = { dirty:new Set(), data:null, withPass:true, range:3, quote:'ibmUsd', charts:{}, live:{}, editDate:null, editB:null };
 const rows = () => S.data.patrimonio;
 const last = () => rows()[rows().length-1];
 
 /* ================= load ================= */
 (async function load(){
-  let api=null, gh=null, local=null;
+  let api=null;
   try { const r = await fetch(API_URL, {cache:'no-store'}); if(r.ok) api = await r.json(); } catch {}
-  if(!api?.patrimonio){ try { const r = await fetch(DATA_FILE+'?t='+Date.now(), {cache:'no-store'}); if(r.ok) gh = await r.json(); } catch {} }
-  try { local = JSON.parse(localStorage.getItem('fin.cache')||'null'); } catch {}
-  const cands=[api?.patrimonio?api:null, gh, local].filter(Boolean);
-  S.data = cands.sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''))[0];
+  if(api?.patrimonio){ S.data=api; localStorage.setItem('fin.cache', JSON.stringify(api)); }
+  else {
+    try { const r = await fetch(DATA_FILE+'?t='+Date.now(), {cache:'no-store'}); if(r.ok) S.data = await r.json(); } catch {}
+    if(!S.data) try { S.data = JSON.parse(localStorage.getItem('fin.cache')||'null'); } catch {}
+    S.offline = true;
+  }
   if(!S.data){ document.querySelector('main').innerHTML='<div class="card">Não consegui carregar os dados.</div>'; return; }
   S.data.boletos ??= {mes:new Date().toISOString().slice(0,7), itens:[], historico:[]};
   boot();
-  const unsynced = !api?.patrimonio || (local && (local.updatedAt||'') > (api.updatedAt||''));
-  if(unsynced) persist('sync');   // primeira carga ou alteração offline: envia para a planilha
+  if(S.offline) toast('Planilha indisponível agora: mostrando a última cópia. Salvar não vai funcionar.', true);
 })();
 
-/* ================= persist ================= */
+/* ================= salvar (planilha via Apps Script) ================= */
 let saveTimer=null;
-function persistSoon(msg){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>persist(msg), 1200); }
-async function persist(msg){
-  S.data.updatedAt = new Date().toISOString();
-  localStorage.setItem('fin.cache', JSON.stringify(S.data));
+function apiSoon(body,msg){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>api(body,msg), 1200); }
+async function api(body, msg){
   try {
-    const r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(S.data)});
+    const r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
     const j = await r.json();
     if(!j.ok) throw new Error(j.error||'erro');
-    if(j.planilha) localStorage.setItem('fin.sheet', j.planilha);
-    if(msg!=='sync') toast('✓ Salvo');
-  } catch(err){ toast('Salvo neste navegador; falhou ao enviar ('+err.message+'). Tento de novo ao reabrir.', true); }
-  renderMeta(); renderConfig();
+    S.data = j.estado; localStorage.setItem('fin.cache', JSON.stringify(S.data));
+    toast('✓ '+(msg||'Salvo na planilha'));
+    renderOverview(); renderHistory(); renderBoletos(); renderConfig();
+    return true;
+  } catch(err){ toast('Não salvou na planilha: '+err.message, true); return false; }
 }
 
 /* ================= live quotes ================= */
@@ -528,12 +528,13 @@ function buildFormAssets(){
   for(const a of ASSETS) (groups[a.c]??=[]).push(a);
   $('#formAssets').innerHTML = Object.entries(groups).map(([c,as])=>`<div class="fsec">${CATS[c].l}</div><div class="fgrid">${
     as.map(a=>`<div><label>${a.l}${a.px?' <span style="color:var(--acc2)">⚡</span>':''}</label><div class="inwrap"><input class="num fa" id="f_${a.k}" data-k="${a.k}" inputmode="decimal"><span class="delta" id="d_${a.k}"></span></div></div>`).join('')}</div>`).join('');
-  $$('#qForm input').forEach(i=>i.addEventListener('input', ()=>{ S.formTouched=true; updTotals(); }));
+  $$('#qForm input').forEach(i=>i.addEventListener('input', ()=>{ S.formTouched=true; if(i.id!=='f_data') S.dirty.add(i.id.slice(2)); updTotals(); }));
 }
 function nextDate(iso){ const [y,m,d]=iso.split('-').map(Number);
   if(d<=15){ const e=new Date(Date.UTC(y,m,0)); return e.toISOString().slice(0,10); }
   const n=new Date(Date.UTC(y,m,15)); return n.toISOString().slice(0,10); }
 function fillForm(r, date){
+  S.dirty=new Set();
   $('#f_data').value=date;
   for(const a of ASSETS) $('#f_'+a.k).value=fmtIn(r[a.k]);
   for(const k of ['dolar','btcUsd','ibmUsd','deborah']) $('#f_'+k).value=fmtIn(r[k]);
@@ -548,6 +549,7 @@ function resetForm(){
 }
 function setFormQuotes(){
   const X=S.live; if(X.usd) $('#f_dolar').value=fmtIn(+X.usd.v.toFixed(2)); if(X.btc) $('#f_btcUsd').value=fmtIn(Math.round(X.btc.v)); if(X.ibm) $('#f_ibmUsd').value=fmtIn(+X.ibm.v.toFixed(2));
+  if(!S.editDate){ if(X.usd) S.dirty.add('dolar'); if(X.btc) S.dirty.add('btcUsd'); if(X.ibm) S.dirty.add('ibmUsd'); }
   updTotals();
 }
 function readForm(){
@@ -577,16 +579,15 @@ $('#btnReprice').onclick=()=>{
 $('#btnCancelEdit').onclick=resetForm;
 $('#qForm').addEventListener('submit', async e=>{
   e.preventDefault();
-  const r=readForm(); if(!r.data) return;
-  const R=rows();
-  if(S.editDate && S.editDate!==r.data){ const i=R.findIndex(x=>x.data===S.editDate); if(i>=0) R.splice(i,1); }
-  const i=R.findIndex(x=>x.data===r.data);
-  if(i>=0) R[i]=r; else { R.push(r); R.sort((a,b)=>a.data.localeCompare(b.data)); }
-  const msg=(i>=0?'Edita':'Adiciona')+' quinzena '+dBR(r.data);
+  const data=$('#f_data').value; if(!data) return;
+  const existe = rows().some(x=>x.data===(S.editDate||data));
+  const campos = new Set(S.dirty); if(!existe) ['dolar','btcUsd','ibmUsd'].forEach(k=>campos.add(k));
+  const row={data};
+  for(const k of campos){ const el=$('#f_'+k); if(!el) continue; row[k] = k==='obs' ? (el.value.trim()||null) : parseNum(el.value); }
   $('#btnSaveQ').textContent='Salvando…';
-  await persist(msg);
+  const ok = await api({op:'upsertRow', row, prevDate:S.editDate||undefined}, (existe?'Quinzena atualizada: ':'Quinzena criada: ')+dBR(data));
   $('#btnSaveQ').textContent='Salvar quinzena';
-  renderOverview(); renderHistory(); resetForm(); show('overview');
+  if(ok){ resetForm(); show('overview'); }
 });
 
 /* ================= history ================= */
@@ -605,8 +606,7 @@ function renderHistory(){
   $$('[data-ed]').forEach(b=>b.onclick=()=>{ const r=rows().find(x=>x.data===b.dataset.ed); S.editDate=r.data; $('#formTitle').textContent='Editando '+dBR(r.data); fillForm(r,r.data); show('form'); });
   $$('[data-del]').forEach(b=>b.onclick=async()=>{
     if(!b.dataset.arm){ b.dataset.arm=1; b.textContent='Confirmar?'; b.style.color='var(--neg)'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.arm; b.textContent='🗑️'; b.style.color=''; } },3000); return; }
-    const R=rows(); R.splice(R.findIndex(x=>x.data===b.dataset.del),1);
-    await persist('Remove quinzena '+dBR(b.dataset.del)); renderOverview(); renderHistory(); resetForm();
+    if(await api({op:'deleteRow', data:b.dataset.del}, 'Quinzena removida: '+dBR(b.dataset.del))) resetForm();
   });
 }
 $('#hFilter').addEventListener('input', renderHistory);
@@ -631,7 +631,7 @@ function renderBoletos(){
       <div class="num" style="font-weight:600">${brl(x.valor)}</div>
       <button class="ico" data-bed="${x.id}" title="Editar">✏️</button></div>`).join('') : '<p class="note">Nenhuma conta.</p>';
   }
-  $$('[data-pay]').forEach(b=>b.onclick=()=>{ const x=I.find(i=>i.id===b.dataset.pay); x.pago=!x.pago; renderBoletos(); persistSoon('Boletos: '+x.conta+(x.pago?' pago':' em aberto')); });
+  $$('[data-pay]').forEach(b=>b.onclick=()=>{ const x=I.find(i=>i.id===b.dataset.pay); x.pago=!x.pago; renderBoletos(); apiSoon({op:'boletos', boletos:S.data.boletos}, x.conta+(x.pago?' pago':' em aberto')); });
   $$('[data-bed]').forEach(b=>b.onclick=()=>{ const x=I.find(i=>i.id===b.dataset.bed); S.editB=x.id;
     $('#b_conta').value=x.conta; $('#b_dia').value=String(x.dia); $('#b_resp').value=x.resp; $('#b_valor').value=fmtIn(x.valor); $('#b_obs').value=x.obs||'';
     $('#bFormTitle').textContent='Editar conta'; $('#bDel').classList.remove('hidden'); $('#b_conta').focus(); });
@@ -647,23 +647,23 @@ $('#bForm').addEventListener('submit', e=>{
   e.preventDefault(); const I=S.data.boletos.itens;
   const o={conta:$('#b_conta').value.trim(), dia:+$('#b_dia').value, resp:$('#b_resp').value, valor:parseNum($('#b_valor').value)||0, obs:$('#b_obs').value.trim()};
   if(S.editB){ Object.assign(I.find(x=>x.id===S.editB), o); } else I.push({id:Math.random().toString(36).slice(2,9), pago:false, ...o});
-  persist('Boletos: '+(S.editB?'edita ':'adiciona ')+o.conta); resetB(); renderBoletos();
+  api({op:'boletos', boletos:S.data.boletos}, 'Conta salva: '+o.conta); resetB(); renderBoletos();
 });
 $('#bDel').onclick=()=>{ const b=$('#bDel'); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent='Confirmar exclusão'; setTimeout(()=>{delete b.dataset.arm; b.textContent='Excluir';},3000); return; }
-  const I=S.data.boletos.itens; const i=I.findIndex(x=>x.id===S.editB); const n=I[i].conta; I.splice(i,1); delete b.dataset.arm; b.textContent='Excluir'; resetB(); renderBoletos(); persist('Boletos: remove '+n); };
+  const I=S.data.boletos.itens; const i=I.findIndex(x=>x.id===S.editB); const n=I[i].conta; I.splice(i,1); delete b.dataset.arm; b.textContent='Excluir'; resetB(); renderBoletos(); api({op:'boletos', boletos:S.data.boletos}, 'Conta removida: '+n); };
 $('#bNext').onclick=()=>{ const b=$('#bNext'); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent='Confirmar?'; setTimeout(()=>{delete b.dataset.arm; b.textContent='Virar o mês →';},3000); return; }
   const B=S.data.boletos; const tot=B.itens.reduce((s,x)=>s+x.valor,0), pago=B.itens.filter(x=>x.pago).reduce((s,x)=>s+x.valor,0);
   (B.historico??=[]).push({mes:B.mes,total:tot,pago});
   const [y,m]=B.mes.split('-').map(Number); B.mes = m===12 ? `${y+1}-01` : `${y}-${String(m+1).padStart(2,'0')}`;
   B.itens.forEach(x=>x.pago=false); delete b.dataset.arm; b.textContent='Virar o mês →';
-  renderBoletos(); persist('Boletos: abre '+mesLabel(B.mes)); };
+  renderBoletos(); api({op:'boletos', boletos:S.data.boletos}, 'Aberto '+mesLabel(B.mes)); };
 
 /* ================= config ================= */
 function renderConfig(){
-  const u=localStorage.getItem('fin.sheet'); $('#sheetLink').innerHTML = u ? `<a href="${esc(u)}" target="_blank" style="color:var(--acc2)">Abrir a planilha ↗</a>` : '';
+  const u=S.data?.planilha; $('#sheetLink').innerHTML = u ? `<a href="${esc(u)}" target="_blank" style="color:var(--acc2)">Abrir a planilha ↗</a>` : '';
   renderMeta();
 }
-function renderMeta(){ $('#metaInfo').textContent = S.data?.updatedAt ? 'Última gravação dos dados: '+new Date(S.data.updatedAt).toLocaleString('pt-BR') : ''; }
+function renderMeta(){ $('#metaInfo').textContent = S.data?.updatedAt ? 'Dados lidos da planilha em '+new Date(S.data.updatedAt).toLocaleString('pt-BR') : ''; }
 function download(name, text, type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 $('#expJson').onclick=()=>download('financas-backup-'+new Date().toISOString().slice(0,10)+'.json', JSON.stringify(S.data,null,1), 'application/json');
 $('#expCsv').onclick=()=>{
