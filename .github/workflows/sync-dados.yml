@@ -1,0 +1,29 @@
+name: Sincroniza dados
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: sync-dados, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixa os dados da planilha (Apps Script)
+        env:
+          API_URL: "https://script.google.com/macros/s/AKfycbzdWDSKGKwYgGNLKMvMPCXWG6gxARE9Y9epTjCck3XyhzD0OhWa5j2OZLCzdvXra81x/exec"
+        run: |
+          curl -sfL "$API_URL" -o /tmp/d.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open('/tmp/d.json'))
+          assert d and len(d.get('patrimonio', [])) > 100, 'resposta inválida'
+          json.dump(d, open('financas/data.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+          PY
+      - run: |
+          git config user.name "sync-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add financas/data.json
+          git diff --cached --quiet || (git commit -m "Sincroniza dados da planilha" && git pull --rebase && git push)
