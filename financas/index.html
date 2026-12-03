@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0f1e">
+<title>Finanças</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0a0f1e; --bg2:#0f1629; --card:#121a30; --card2:#17213b; --line:#24304f;
+  --text:#e8ecf7; --muted:#8a95b3; --dim:#5d6886;
+  --acc:#34d399; --acc2:#22d3ee; --neg:#f87171; --warn:#fbbf24; --vio:#a78bfa; --org:#fb923c;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(1200px 600px at 10% -10%,rgba(52,211,153,.08),transparent 60%),radial-gradient(900px 500px at 100% 0,rgba(34,211,238,.07),transparent 60%),var(--bg)}
+.num{font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;color:var(--text);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc2)}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500}
+.hidden{display:none!important}
+
+/* lock */
+#lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.lockbox{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:32px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.02em}
+.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-style:normal;color:#04121a;font-size:18px}
+.lockbox p{color:var(--muted);margin:14px 0 22px;font-size:14px;line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:11px;font-weight:600;font-size:14px;transition:.15s}
+.btn-p{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#04121a}
+.btn-p:hover{filter:brightness(1.08)}
+.btn-g{background:var(--card2);border:1px solid var(--line)}
+.btn-g:hover{border-color:var(--dim)}
+.btn-d{color:var(--neg);background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25)}
+.btn-sm{padding:7px 12px;font-size:13px;border-radius:9px}
+.err{color:var(--neg);font-size:13px;margin-top:10px;min-height:18px}
+
+/* app */
+header{position:sticky;top:0;z-index:20;background:rgba(10,15,30,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{padding:8px 14px;border-radius:10px;color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap}
+nav button.on{background:var(--card2);color:var(--text)}
+nav button:hover{color:var(--text)}
+.hright{display:flex;gap:8px;align-items:center}
+.sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--dim);display:inline-block}
+.dot.live{background:var(--acc);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.5)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+main{max-width:1240px;margin:0 auto;padding:24px 20px 80px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.g-hero{grid-template-columns:1.5fr 1fr}
+@media(max-width:980px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g-hero{grid-template-columns:1fr}}
+@media(max-width:640px){nav{order:3;flex-basis:100%}.hright{margin-left:auto}.g2{grid-template-columns:1fr}.hwrap{padding:10px 14px;flex-wrap:wrap}.sync span.t{display:none}main{padding:16px 14px 80px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card h3{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mb{margin-bottom:16px}
+.hero{background:linear-gradient(160deg,#13213a 0%,#111a31 60%);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,.18),transparent 70%)}
+.big{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+@media(max-width:640px){.big{font-size:34px}}
+.sub{color:var(--muted);font-size:13px;margin-top:6px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.chip{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:130px}
+.chip b{display:block;font-size:15px;margin-top:2px}
+.chip small{color:var(--muted);font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.up{color:var(--acc)}.down{color:var(--neg)}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{padding:5px 10px;border-radius:7px;font-size:12px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--card2);color:var(--text)}
+.tick{display:flex;flex-direction:column;gap:4px}
+.tick .lab{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12.5px;font-weight:600}
+.tick .val{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.tick .meta{font-size:12px;color:var(--dim)}
+.badge{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:600;background:rgba(255,255,255,.06);color:var(--muted)}
+.badge.up{background:rgba(52,211,153,.12);color:var(--acc)}.badge.down{background:rgba(248,113,113,.12);color:var(--neg)}
+.est{border:1px dashed rgba(34,211,238,.35);background:rgba(34,211,238,.04)}
+.ch{position:relative;height:300px}.ch.sm{height:250px}.ch.lg{height:340px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--card)}
+td{padding:9px 10px;border-bottom:1px solid rgba(36,48,79,.55);white-space:nowrap}
+td.r,th.r{text-align:right}
+tr:hover td{background:rgba(255,255,255,.015)}
+.tscroll{overflow:auto;max-height:70vh;border-radius:10px}
+.legend{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.legend div{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.legend i{width:10px;height:10px;border-radius:3px;flex:none}
+.legend span{flex:1;color:var(--muted)}
+.bar{height:8px;background:var(--bg2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.fsec{font-size:12px;font-weight:700;color:var(--acc2);text-transform:uppercase;letter-spacing:.08em;margin:22px 0 12px;display:flex;align-items:center;gap:10px}
+.fsec:after{content:"";flex:1;height:1px;background:var(--line)}
+.inwrap{position:relative}
+.inwrap .delta{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;pointer-events:none}
+.totbar{position:sticky;bottom:0;margin-top:22px;background:rgba(18,26,48,.96);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.totbar .t{font-size:22px;font-weight:800}
+.totbar .sp{flex:1}
+.bitem{display:grid;grid-template-columns:28px 1fr auto auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid rgba(36,48,79,.6)}
+.bitem:last-child{border-bottom:0}
+.bitem.paid .nm{color:var(--dim);text-decoration:line-through}
+.bitem .nm{font-weight:600}
+.bitem .ob{font-size:12px;color:var(--dim);margin-top:2px}
+.chk{width:22px;height:22px;border-radius:7px;border:2px solid var(--dim);display:grid;place-items:center;transition:.15s}
+.chk.on{background:var(--acc);border-color:var(--acc);color:#04121a}
+.resp{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;margin-left:8px;vertical-align:1px}
+.resp.gus{background:rgba(34,211,238,.13);color:var(--acc2)}.resp.deh{background:rgba(167,139,250,.15);color:var(--vio)}.resp.amb{background:rgba(251,191,36,.13);color:var(--warn)}
+.ico{opacity:.5;padding:4px 6px;border-radius:6px}.ico:hover{opacity:1;background:var(--card2)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--card2);border:1px solid var(--line);padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:100;box-shadow:0 10px 40px rgba(0,0,0,.4);max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.toast.err{border-color:rgba(248,113,113,.5)}
+.note{font-size:13px;color:var(--muted);line-height:1.55}
+.note code{background:var(--bg2);padding:2px 6px;border-radius:5px;font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+</style>
+</head>
+<body>
+
+<!-- APP -->
+<div id="app">
+<header><div class="hwrap">
+  <div class="logo"><i>₿</i><span>Finanças</span></div>
+  <nav id="nav">
+    <button data-v="overview" class="on">Visão geral</button>
+    <button data-v="form">Nova quinzena</button>
+    <button data-v="history">Histórico</button>
+    <button data-v="boletos">Boletos</button>
+    <button data-v="config">Configurações</button>
+  </nav>
+  <div class="hright"><div class="sync"><i class="dot" id="liveDot"></i><span class="t" id="liveTxt">cotações…</span></div>
+</div>
+</div></header>
+
+<main>
+<!-- OVERVIEW -->
+<section id="v-overview">
+  <div class="grid g-hero mb">
+    <div class="card hero">
+      <h3><span>Patrimônio total</span>
+        <div class="seg" id="segPass"><button data-p="1" class="on">Com Passarim</button><button data-p="0">Sem</button></div></h3>
+      <div class="big num" id="heroVal">—</div>
+      <div class="sub" id="heroSub">—</div>
+      <div class="chips" id="heroChips"></div>
+    </div>
+    <div class="card est">
+      <h3><span>Estimativa ao vivo</span><span class="badge" id="estBadge">—</span></h3>
+      <div class="big num" style="font-size:34px" id="estVal">—</div>
+      <div class="sub" id="estSub">IBM, ESPP, Bitcoin e Avenue reprecificados com as cotações de agora.</div>
+      <div class="legend" id="estLegend" style="margin-top:16px"></div>
+    </div>
+  </div>
+
+  <div class="grid g3 mb" id="tickers"></div>
+
+  <div class="card mb">
+    <h3><span>Evolução do patrimônio</span>
+      <div class="seg" id="segRange"><button data-r="1">1A</button><button data-r="3" class="on">3A</button><button data-r="5">5A</button><button data-r="0">Tudo</button></div></h3>
+    <div class="ch lg"><canvas id="cEvo"></canvas></div>
+  </div>
+
+  <div class="grid g2 mb">
+    <div class="card"><h3>Composição atual</h3>
+      <div class="grid" style="grid-template-columns:200px 1fr;align-items:center;gap:20px">
+        <div class="ch sm" style="height:200px"><canvas id="cDonut"></canvas></div>
+        <div class="legend" id="donutLegend"></div>
+      </div>
+    </div>
+    <div class="card"><h3>Por ativo</h3><div class="ch sm"><canvas id="cAssets"></canvas></div></div>
+  </div>
+
+  <div class="grid g2 mb">
+    <div class="card"><h3>Patrimônio no fim de cada ano</h3><div class="ch sm"><canvas id="cYear"></canvas></div></div>
+    <div class="card"><h3>Composição ao longo do tempo</h3><div class="ch sm"><canvas id="cStack"></canvas></div></div>
+  </div>
+
+  <div class="card"><h3><span>Cotações registradas por quinzena</span>
+    <div class="seg" id="segQuote"><button data-q="ibmUsd" class="on">IBM</button><button data-q="dolar">Dólar</button><button data-q="btcUsd">Bitcoin</button></div></h3>
+    <div class="ch sm"><canvas id="cQuote"></canvas></div>
+  </div>
+</section>
+
+<!-- FORM -->
+<section id="v-form" class="hidden">
+  <div class="card">
+    <h3><span id="formTitle">Nova quinzena</span>
+      <div class="row"><button class="btn btn-g btn-sm" id="btnReprice" type="button">⚡ Reprecificar IBM / BTC / Avenue</button></div></h3>
+    <form id="qForm">
+      <div class="fgrid">
+        <div><label>Data</label><input type="date" id="f_data" required></div>
+      </div>
+      <div class="fsec">Cotações</div>
+      <div class="fgrid">
+        <div><label>Dólar (R$)</label><input class="num" id="f_dolar" inputmode="decimal"></div>
+        <div><label>Bitcoin (US$)</label><input class="num" id="f_btcUsd" inputmode="decimal"></div>
+        <div><label>Cotação IBM (US$)</label><input class="num" id="f_ibmUsd" inputmode="decimal"></div>
+      </div>
+      <div id="formAssets"></div>
+      <div class="fsec">Fora do total</div>
+      <div class="fgrid">
+        <div><label>Deborah</label><input class="num" id="f_deborah" inputmode="decimal"></div>
+        <div style="grid-column:span 2"><label>Observações</label><input id="f_obs"></div>
+      </div>
+      <div class="totbar">
+        <div><small style="color:var(--muted);font-size:12px">Total</small><div class="t num" id="fTotal">—</div></div>
+        <div><small style="color:var(--muted);font-size:12px">Sem Passarim</small><div class="num" style="font-weight:700" id="fSem">—</div></div>
+        <div><small style="color:var(--muted);font-size:12px">vs. última</small><div class="num" style="font-weight:700" id="fVar">—</div></div>
+        <div class="sp"></div>
+        <button type="button" class="btn btn-g" id="btnCancelEdit">Limpar</button>
+        <button class="btn btn-p" id="btnSaveQ">Salvar quinzena</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section id="v-history" class="hidden">
+  <div class="card">
+    <h3><span>Histórico quinzenal</span><span class="row"><input id="hFilter" placeholder="Filtrar (ex.: 2026)" style="width:180px;padding:7px 10px"></span></h3>
+    <div class="tscroll"><table id="hTable"></table></div>
+  </div>
+</section>
+
+<!-- BOLETOS -->
+<section id="v-boletos" class="hidden">
+  <div class="grid g4 mb" id="bStats"></div>
+  <div class="grid g2 mb">
+    <div class="card"><h3><span>Dia 15</span><span class="num" id="b15t"></span></h3><div id="b15"></div></div>
+    <div class="card"><h3><span>Dia 30</span><span class="num" id="b30t"></span></h3><div id="b30"></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Divisão Gus × Deh</h3><div id="bSplit"></div></div>
+    <div class="card">
+      <h3><span id="bFormTitle">Adicionar conta</span></h3>
+      <form id="bForm" class="fgrid" style="grid-template-columns:1fr 1fr">
+        <div style="grid-column:span 2"><label>Conta</label><input id="b_conta" required></div>
+        <div><label>Dia</label><select id="b_dia"><option>15</option><option>30</option></select></div>
+        <div><label>Responsável</label><select id="b_resp"><option>Gus</option><option>Deh</option><option>Gus e Deh</option></select></div>
+        <div><label>Valor aprox.</label><input id="b_valor" class="num" inputmode="decimal" required></div>
+        <div><label>Obs.</label><input id="b_obs"></div>
+        <div class="row" style="grid-column:span 2">
+          <button type="button" class="btn btn-d btn-sm hidden" id="bDel">Excluir</button><span class="spacer"></span>
+          <button type="button" class="btn btn-g btn-sm" id="bCancel">Limpar</button>
+          <button class="btn btn-p btn-sm">Salvar</button></div>
+      </form>
+      <div class="row" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px">
+        <div class="note">Fechou o mês? Desmarca tudo e avança para o próximo.</div><span class="spacer"></span>
+        <button class="btn btn-g btn-sm" id="bNext">Virar o mês →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONFIG -->
+<section id="v-config" class="hidden">
+  <div class="grid g2">
+    <div class="card">
+      <h3>Salvar no GitHub</h3>
+      <p class="note mb">Cada salvamento grava <code>financas/data.json</code> no repositório. O token fica só neste aparelho (localStorage), nunca vai para o repositório.</p>
+      <form id="ghForm" class="fgrid" style="grid-template-columns:1fr 1fr">
+        <div><label>Usuário / organização</label><input id="gh_owner" placeholder="ex.: barkgroup"></div>
+        <div><label>Repositório</label><input id="gh_repo" placeholder="financas"></div>
+        <div><label>Branch</label><input id="gh_branch" placeholder="main"></div>
+        <div><label>Token (fine-grained, Contents: read/write)</label><input id="gh_token" type="password" placeholder="github_pat_…"></div>
+        <div style="grid-column:span 2"><label>Chave Finnhub (opcional, IBM em tempo real)</label><input id="fh_key" type="password" placeholder="deixe vazio para usar quotes.json"></div>
+        <div class="row" style="grid-column:span 2"><span class="note" id="ghStatus"></span><span class="spacer"></span><button class="btn btn-p btn-sm">Salvar configuração</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Backup</h3>
+      <div class="row">
+        <button class="btn btn-g btn-sm" id="expJson">Baixar backup (JSON)</button>
+        <button class="btn btn-g btn-sm" id="expCsv">Baixar histórico (CSV)</button>
+      </div>
+      <p class="note" style="margin-top:16px" id="metaInfo"></p>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= config ================= */
+const DATA_FILE = 'data.json';            // relativo ao site
+const REPO_PATH = 'financas/data.json';   // caminho no repositório
+const QUOTES_FILE = 'quotes.json';
+
+const ASSETS = [
+  {k:'previdencia', l:'Previdência',        c:'prev'},
+  {k:'fgts',        l:'FGTS',               c:'prev'},
+  {k:'itau',        l:'Itaú',               c:'rf'},
+  {k:'nubank',      l:'Nubank RF + MP',     c:'rf'},
+  {k:'tdIpca',      l:'TD IPCA+ (imóvel)',  c:'rf'},
+  {k:'avenue',      l:'Avenue',             c:'rv', px:'usd'},
+  {k:'espp',        l:'ESPP (ações IBM)',   c:'rv', px:'ibm'},
+  {k:'ibmStocks',   l:'IBM Stocks',         c:'rv', px:'ibm'},
+  {k:'bitcoin',     l:'Nubank Bitcoin',     c:'btc', px:'btc'},
+  {k:'lote',        l:'Lote Ibiúna',        c:'imo'},
+  {k:'passarim',    l:'Passarim (Itaú)',    c:'imo'},
+  {k:'mariah',      l:'Mariah',             c:'mariah'},
+];
+const CATS = {
+  prev:{l:'Previdência e FGTS', col:'#a78bfa'},
+  rf:{l:'Renda Fixa', col:'#22d3ee'},
+  rv:{l:'Ações e Exterior', col:'#34d399'},
+  btc:{l:'Bitcoin', col:'#fb923c'},
+  imo:{l:'Imóveis', col:'#60a5fa'},
+  mariah:{l:'Mariah', col:'#f472b6'},
+};
+
+/* ================= utils ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const fBRL = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const fBRL0 = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const fUSD = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'USD'});
+const fUSD0 = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const fCmp = new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1});
+const brl = v => v==null||isNaN(v) ? '—' : fBRL.format(v);
+const brl0 = v => v==null||isNaN(v) ? '—' : fBRL0.format(v);
+const cmp = v => 'R$ ' + fCmp.format(v);
+const pct = v => v==null||!isFinite(v) ? '—' : (v>=0?'+':'') + (v*100).toFixed(2).replace('.',',') + '%';
+const sgn = v => (v>=0?'+':'−') + fBRL0.format(Math.abs(v));
+const cls = v => v>=0 ? 'up' : 'down';
+const dBR = iso => { const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; };
+const parseNum = s => { if(s==null) return null; s=String(s).trim(); if(!s) return null;
+  s=s.replace(/[R$US\s]/g,'');
+  if(s.includes(',')) s=s.replace(/\./g,'').replace(',','.');      // 1.234,56
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'');  // 123.656 (milhar)
+  const v=parseFloat(s); return isNaN(v)?null:v; };
+const fmtIn = v => v==null ? '' : Number(v).toLocaleString('pt-BR',{maximumFractionDigits:2});
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg, err){ const t=$('#toast'); t.textContent=msg; t.className='toast show'+(err?' err':''); clearTimeout(t._h); t._h=setTimeout(()=>t.className='toast',3200); }
+const sumAssets = r => ASSETS.reduce((s,a)=>s+(r[a.k]||0),0);
+
+/* ================= state ================= */
+const te=new TextEncoder();
+const toB64 = buf => { const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); };
+const S = { data:null, withPass:true, range:3, quote:'ibmUsd', charts:{}, live:{}, editDate:null, editB:null };
+const rows = () => S.data.patrimonio;
+const last = () => rows()[rows().length-1];
+const gh = () => { const d={owner:'berkgroup',repo:'berkgroup.com.br',branch:'main'}; try { return {...d, ...JSON.parse(localStorage.getItem('fin.gh')||'{}')}; } catch { return d; } };
+
+/* ================= load ================= */
+(async function load(){
+  let remote=null, local=null;
+  try { const r = await fetch(DATA_FILE+'?t='+Date.now(), {cache:'no-store'}); if(r.ok) remote = await r.json(); } catch {}
+  try { local = JSON.parse(localStorage.getItem('fin.cache')||'null'); } catch {}
+  S.data = (remote && local) ? ((local.updatedAt||'') > (remote.updatedAt||'') ? local : remote) : (remote || local);
+  if(!S.data){ document.querySelector('main').innerHTML='<div class="card">Não consegui carregar '+DATA_FILE+'.</div>'; return; }
+  S.data.boletos ??= {mes:new Date().toISOString().slice(0,7), itens:[], historico:[]};
+  boot();
+})();
+
+/* ================= persist ================= */
+let saveTimer=null;
+function persistSoon(msg){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>persist(msg), 1500); }
+async function persist(msg){
+  S.data.updatedAt = new Date().toISOString();
+  localStorage.setItem('fin.cache', JSON.stringify(S.data));
+  const g = gh();
+  if(!g.token){ toast('Salvo só neste navegador. Cole o token do GitHub em Configurações para publicar.', true); renderMeta(); return; }
+  try {
+    const api = `https://api.github.com/repos/${g.owner}/${g.repo}/contents/${REPO_PATH}`;
+    const H = {Authorization:'Bearer '+g.token, Accept:'application/vnd.github+json'};
+    let sha;
+    const cur = await fetch(api+'?ref='+g.branch+'&t='+Date.now(), {headers:H, cache:'no-store'});
+    if(cur.ok) sha = (await cur.json()).sha; else if(cur.status!==404) throw new Error('GitHub '+cur.status);
+    const content = toB64(te.encode(JSON.stringify(S.data, null, 1)));
+    const put = await fetch(api, {method:'PUT', headers:{...H,'Content-Type':'application/json'},
+      body: JSON.stringify({message: msg||'Atualiza dados', content, sha, branch:g.branch})});
+    if(!put.ok) throw new Error('GitHub '+put.status+' '+(await put.text()).slice(0,120));
+    toast('✓ Salvo no GitHub (o site atualiza em ~1 min)');
+  } catch(err){ toast('Salvo neste navegador, mas falhou no GitHub: '+err.message, true); }
+  renderMeta();
+}
+
+/* ================= live quotes ================= */
+async function fetchLive(){
+  const L = S.live;
+  try {
+    const r = await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL,BTC-USD', {cache:'no-store'});
+    const j = await r.json();
+    if(j.USDBRL) L.usd = {v:+j.USDBRL.bid, chg:+j.USDBRL.pctChange/100, src:'AwesomeAPI', ts:Date.now()};
+    if(j.BTCUSD) L.btc = {v:+j.BTCUSD.bid, chg:+j.BTCUSD.pctChange/100, src:'AwesomeAPI', ts:Date.now()};
+  } catch {}
+  if(!L.btc){ try {
+    const j = await (await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true')).json();
+    L.btc = {v:j.bitcoin.usd, chg:j.bitcoin.usd_24h_change/100, src:'CoinGecko', ts:Date.now()};
+  } catch {} }
+  const key = gh().finnhub;
+  if(key){ try {
+    const j = await (await fetch('https://finnhub.io/api/v1/quote?symbol=IBM&token='+encodeURIComponent(key))).json();
+    if(j && j.c) L.ibm = {v:j.c, chg:j.dp/100, src:'Finnhub', ts:j.t*1000};
+  } catch {} }
+  try {
+    const q = await (await fetch(QUOTES_FILE+'?t='+Date.now(), {cache:'no-store'})).json();
+    const ts = Date.parse(q.updatedAt);
+    if(!L.ibm || L.ibm.src!=='Finnhub') if(q.ibm) L.ibm = {v:q.ibm.price, chg:q.ibm.prevClose? q.ibm.price/q.ibm.prevClose-1 : null, src:'Yahoo (GitHub Action)', ts};
+    if(!L.usd && q.usdbrl) L.usd = {v:q.usdbrl.price, chg:q.usdbrl.prevClose? q.usdbrl.price/q.usdbrl.prevClose-1:null, src:'Yahoo', ts};
+    if(!L.btc && q.btcusd) L.btc = {v:q.btcusd.price, chg:q.btcusd.prevClose? q.btcusd.price/q.btcusd.prevClose-1:null, src:'Yahoo', ts};
+  } catch {}
+  const ok = L.usd || L.btc || L.ibm;
+  $('#liveDot').classList.toggle('live', !!ok);
+  $('#liveTxt').textContent = ok ? 'ao vivo · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : 'cotações indisponíveis';
+  renderTickers(); renderEstimate();
+  if(!S.editDate && !S.formTouched) setFormQuotes();
+}
+
+/* repricing factors vs last registered quotes */
+function factors(base){
+  const L=S.live, f={};
+  const d0=base.dolar, d1=L.usd?.v;
+  if(d0 && d1) f.usd = d1/d0;
+  if(d0 && d1 && base.ibmUsd && L.ibm?.v) f.ibm = (L.ibm.v*d1)/(base.ibmUsd*d0);
+  if(d0 && d1 && base.btcUsd && L.btc?.v) f.btc = (L.btc.v*d1)/(base.btcUsd*d0);
+  return f;
+}
+
+/* ================= render: overview ================= */
+function boot(){
+  $$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+  $$('#segPass button').forEach(b=>b.onclick=()=>{ S.withPass=b.dataset.p==='1'; seg('#segPass',b); renderOverview(); });
+  $$('#segRange button').forEach(b=>b.onclick=()=>{ S.range=+b.dataset.r; seg('#segRange',b); chartEvo(); });
+  $$('#segQuote button').forEach(b=>b.onclick=()=>{ S.quote=b.dataset.q; seg('#segQuote',b); chartQuote(); });
+  Chart.defaults.color='#8a95b3'; Chart.defaults.font.family='Inter'; Chart.defaults.borderColor='rgba(36,48,79,.6)';
+  Chart.defaults.plugins.tooltip.backgroundColor='#17213b'; Chart.defaults.plugins.tooltip.borderColor='#24304f'; Chart.defaults.plugins.tooltip.borderWidth=1; Chart.defaults.plugins.tooltip.padding=10;
+  renderOverview(); renderHistory(); resetForm(); renderBoletos(); renderConfig();
+  fetchLive(); setInterval(fetchLive, 300000);
+}
+function seg(sel,b){ $$(sel+' button').forEach(x=>x.classList.toggle('on',x===b)); }
+function show(v){ $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $$('main>section').forEach(s=>s.classList.toggle('hidden', s.id!=='v-'+v)); window.scrollTo(0,0); }
+const val = r => S.withPass ? r.total : (r.semPassarim ?? r.total);
+
+function findAtOrBefore(iso){ let f=null; for(const r of rows()) if(r.data<=iso) f=r; return f; }
+function renderOverview(){
+  const R=rows(), L=last(), P=R[R.length-2];
+  const v=val(L);
+  $('#heroVal').textContent = brl(v);
+  $('#heroSub').textContent = `Última quinzena registrada: ${dBR(L.data)} · ${R.length} registros desde ${dBR(R[0].data)}`;
+  const yEnd = findAtOrBefore((+L.data.slice(0,4)-1)+'-12-31');
+  const d12 = new Date(L.data); d12.setFullYear(d12.getFullYear()-1);
+  const y12 = findAtOrBefore(d12.toISOString().slice(0,10));
+  const chip=(t,ref)=>{ if(!ref) return ''; const d=v-val(ref), p=d/val(ref); return `<div class="chip"><small>${t}</small><b class="num ${cls(d)}">${sgn(d)}</b><span class="num ${cls(d)}" style="font-size:12px">${pct(p)}</span></div>`; };
+  $('#heroChips').innerHTML = chip('Última quinzena',P)+chip('No ano',yEnd)+chip('12 meses',y12);
+  renderEstimate(); renderTickers();
+  chartEvo(); chartDonut(); chartAssets(); chartYear(); chartStack(); chartQuote();
+}
+function renderEstimate(){
+  if(!S.data) return;
+  const L=last(), f=factors(L);
+  let tot=0; const lines=[];
+  for(const a of ASSETS){
+    const base=L[a.k]||0; let now=base;
+    if(a.px && f[a.px]){ now=base*f[a.px]; if(base) lines.push([a.l, now-base]); }
+    if(!S.withPass && a.k==='passarim') continue;
+    tot+=now;
+  }
+  const ok = Object.keys(f).length>0;
+  $('#estVal').textContent = ok ? brl(tot) : '—';
+  const d = tot-val(L);
+  $('#estBadge').className='badge '+(ok?cls(d):''); $('#estBadge').textContent = ok ? sgn(d)+' vs. '+dBR(L.data) : 'aguardando cotações';
+  $('#estLegend').innerHTML = lines.map(([l,dv])=>`<div><i style="background:${dv>=0?'var(--acc)':'var(--neg)'}"></i><span>${l}</span><b class="num ${cls(dv)}">${sgn(dv)}</b></div>`).join('');
+}
+function renderTickers(){
+  if(!S.data) return;
+  const L=last(), X=S.live;
+  const t=(lab,live,fmt,base,meta)=>{
+    const v=live?.v; const vs = v&&base ? v/base-1 : null;
+    return `<div class="card tick"><div class="lab"><span>${lab}</span>${live?.chg!=null?`<span class="badge ${cls(live.chg)}">${pct(live.chg)} hoje</span>`:''}</div>
+      <div class="val num">${v?fmt(v):'—'}</div>
+      <div class="meta">${base?`Registrado em ${dBR(L.data)}: ${fmt(base)} · <span class="${vs!=null?cls(vs):''}">${pct(vs)}</span>`:''}${live?`<br>${meta||''}fonte: ${live.src}${live.ts?' · '+new Date(live.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}`:''}</div></div>`;
+  };
+  const btcBrl = X.btc&&X.usd ? `≈ ${brl0(X.btc.v*X.usd.v)} · ` : '';
+  $('#tickers').innerHTML = t('Ações IBM (US$)',X.ibm,v=>fUSD.format(v),L.ibmUsd) + t('Dólar (R$)',X.usd,v=>'R$ '+v.toFixed(4).replace('.',','),L.dolar) + t('Bitcoin (US$)',X.btc,v=>fUSD0.format(v),L.btcUsd,btcBrl);
+}
+
+/* charts */
+function mk(id, cfg){ S.charts[id]?.destroy(); S.charts[id]=new Chart(document.getElementById(id), cfg); }
+function grad(ctx, c){ const g=ctx.createLinearGradient(0,0,0,340); g.addColorStop(0,c+'55'); g.addColorStop(1,c+'00'); return g; }
+const yMoney = {ticks:{callback:v=>cmp(v)}, grid:{color:'rgba(36,48,79,.5)'}};
+function chartEvo(){
+  let R=rows();
+  if(S.range){ const d=new Date(last().data); d.setFullYear(d.getFullYear()-S.range); const iso=d.toISOString().slice(0,10); R=R.filter(r=>r.data>=iso); }
+  const ctx=$('#cEvo').getContext('2d');
+  mk('cEvo',{type:'line',data:{labels:R.map(r=>dBR(r.data)),datasets:[
+    {label:'Total',data:R.map(r=>r.total),borderColor:'#34d399',backgroundColor:grad(ctx,'#34d399'),fill:true,tension:.3,pointRadius:0,borderWidth:2.2},
+    {label:'Sem Passarim',data:R.map(r=>r.semPassarim??r.total),borderColor:'#22d3ee',borderDash:[5,4],fill:false,tension:.3,pointRadius:0,borderWidth:1.6},
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`}}},
+    scales:{x:{ticks:{maxTicksLimit:8,maxRotation:0},grid:{display:false}},y:yMoney}}});
+}
+function catTotals(r){ const o={}; for(const a of ASSETS){ if(!S.withPass && a.k==='passarim') continue; o[a.c]=(o[a.c]||0)+(r[a.k]||0);} return o; }
+function chartDonut(){
+  const o=catTotals(last()), keys=Object.keys(CATS).filter(k=>o[k]>0), tot=keys.reduce((s,k)=>s+o[k],0);
+  mk('cDonut',{type:'doughnut',data:{labels:keys.map(k=>CATS[k].l),datasets:[{data:keys.map(k=>o[k]),backgroundColor:keys.map(k=>CATS[k].col),borderColor:'#121a30',borderWidth:3,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${brl0(c.raw)} (${(c.raw/tot*100).toFixed(1).replace('.',',')}%)`}}}}});
+  $('#donutLegend').innerHTML = keys.sort((a,b)=>o[b]-o[a]).map(k=>`<div><i style="background:${CATS[k].col}"></i><span>${CATS[k].l}</span><b class="num">${brl0(o[k])}</b><small class="num" style="color:var(--dim);width:48px;text-align:right">${(o[k]/tot*100).toFixed(1).replace('.',',')}%</small></div>`).join('');
+}
+function chartAssets(){
+  const L=last(); const A=ASSETS.filter(a=>(L[a.k]||0)>0 && (S.withPass||a.k!=='passarim')).sort((a,b)=>L[b.k]-L[a.k]);
+  mk('cAssets',{type:'bar',data:{labels:A.map(a=>a.l),datasets:[{data:A.map(a=>L[a.k]),backgroundColor:A.map(a=>CATS[a.c].col+'cc'),borderRadius:6,barThickness:14}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+brl0(c.raw)}}},
+    scales:{x:{...yMoney},y:{grid:{display:false},ticks:{autoSkip:false,font:{size:12}}}}}});
+}
+function yearEnds(){ const m={}; for(const r of rows()) m[r.data.slice(0,4)]=r; return Object.entries(m); }
+function chartYear(){
+  const Y=yearEnds(); const vals=Y.map(([,r])=>val(r));
+  mk('cYear',{type:'bar',data:{labels:Y.map(([y])=>y),datasets:[{data:vals,backgroundColor:vals.map((v,i)=>i&&v<vals[i-1]?'#f8717199':'#34d39999'),borderRadius:8}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const i=c.dataIndex; const p=i?vals[i]/vals[i-1]-1:null; return ` ${brl0(c.raw)}${p!=null?'  ('+pct(p)+')':''}`;}}}},
+    scales:{x:{grid:{display:false}},y:yMoney}}});
+}
+function chartStack(){
+  const R=rows().filter(r=>r.data>='2024-01-01');
+  const keys=Object.keys(CATS);
+  mk('cStack',{type:'line',data:{labels:R.map(r=>dBR(r.data)),datasets:keys.map(k=>({label:CATS[k].l,data:R.map(r=>catTotals(r)[k]||0),backgroundColor:CATS[k].col+'aa',borderColor:CATS[k].col,borderWidth:1,fill:true,pointRadius:0,tension:.25}))},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7,font:{size:11}}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`}}},
+    scales:{x:{ticks:{maxTicksLimit:6,maxRotation:0},grid:{display:false}},y:{...yMoney,stacked:true}}}});
+}
+function chartQuote(){
+  const k=S.quote, R=rows().filter(r=>r[k]!=null);
+  const col={ibmUsd:'#22d3ee',dolar:'#34d399',btcUsd:'#fb923c'}[k];
+  const fmt={ibmUsd:v=>fUSD.format(v),dolar:v=>'R$ '+v.toFixed(2).replace('.',','),btcUsd:v=>fUSD0.format(v)}[k];
+  const ctx=$('#cQuote').getContext('2d');
+  mk('cQuote',{type:'line',data:{labels:R.map(r=>dBR(r.data)),datasets:[{data:R.map(r=>r[k]),borderColor:col,backgroundColor:grad(ctx,col),fill:true,tension:.3,pointRadius:2,borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmt(c.raw)}}},
+    scales:{x:{ticks:{maxTicksLimit:8,maxRotation:0},grid:{display:false}},y:{ticks:{callback:fmt},grid:{color:'rgba(36,48,79,.5)'}}}}});
+}
+
+/* ================= form ================= */
+function buildFormAssets(){
+  const groups={};
+  for(const a of ASSETS) (groups[a.c]??=[]).push(a);
+  $('#formAssets').innerHTML = Object.entries(groups).map(([c,as])=>`<div class="fsec">${CATS[c].l}</div><div class="fgrid">${
+    as.map(a=>`<div><label>${a.l}${a.px?' <span style="color:var(--acc2)">⚡</span>':''}</label><div class="inwrap"><input class="num fa" id="f_${a.k}" data-k="${a.k}" inputmode="decimal"><span class="delta" id="d_${a.k}"></span></div></div>`).join('')}</div>`).join('');
+  $$('#qForm input').forEach(i=>i.addEventListener('input', ()=>{ S.formTouched=true; updTotals(); }));
+}
+function nextDate(iso){ const [y,m,d]=iso.split('-').map(Number);
+  if(d<=15){ const e=new Date(Date.UTC(y,m,0)); return e.toISOString().slice(0,10); }
+  const n=new Date(Date.UTC(y,m,15)); return n.toISOString().slice(0,10); }
+function fillForm(r, date){
+  $('#f_data').value=date;
+  for(const a of ASSETS) $('#f_'+a.k).value=fmtIn(r[a.k]);
+  for(const k of ['dolar','btcUsd','ibmUsd','deborah']) $('#f_'+k).value=fmtIn(r[k]);
+  $('#f_obs').value = S.editDate ? (r.obs||'') : '';
+  updTotals();
+}
+function resetForm(){
+  if(!$('#formAssets').children.length) buildFormAssets();
+  S.editDate=null; $('#formTitle').textContent='Nova quinzena';
+  const L=last(); fillForm(L, nextDate(L.data));
+  S.formTouched=false; setFormQuotes();
+}
+function setFormQuotes(){
+  const X=S.live; if(X.usd) $('#f_dolar').value=fmtIn(+X.usd.v.toFixed(2)); if(X.btc) $('#f_btcUsd').value=fmtIn(Math.round(X.btc.v)); if(X.ibm) $('#f_ibmUsd').value=fmtIn(+X.ibm.v.toFixed(2));
+  updTotals();
+}
+function readForm(){
+  const r={data:$('#f_data').value};
+  for(const a of ASSETS){ const v=parseNum($('#f_'+a.k).value); if(v!=null) r[a.k]=v; }
+  for(const k of ['dolar','btcUsd','ibmUsd','deborah']){ const v=parseNum($('#f_'+k).value); if(v!=null) r[k]=v; }
+  const o=$('#f_obs').value.trim(); if(o) r.obs=o;
+  r.total=+sumAssets(r).toFixed(2); r.semPassarim=+(r.total-(r.passarim||0)).toFixed(2);
+  return r;
+}
+function updTotals(){
+  const r=readForm(); const ref = S.editDate ? rows()[rows().findIndex(x=>x.data===S.editDate)-1] : last();
+  $('#fTotal').textContent=brl(r.total); $('#fSem').textContent=brl(r.semPassarim);
+  const d=ref? r.total-ref.total : 0; $('#fVar').innerHTML=ref?`<span class="${cls(d)}">${sgn(d)} (${pct(d/ref.total)})</span>`:'—';
+  for(const a of ASSETS){ const el=$('#d_'+a.k); const b=ref?.[a.k]||0, n=r[a.k]||0; el.textContent = ref&&n!==b ? (n>b?'▲':'▼') : ''; el.className='delta '+(n>=b?'up':'down'); }
+}
+$('#btnReprice').onclick=()=>{
+  const ref=last();
+  const base={dolar:parseNum($('#f_dolar').value), ibmUsd:parseNum($('#f_ibmUsd').value), btcUsd:parseNum($('#f_btcUsd').value)};
+  if(!ref.dolar){ toast('A última quinzena não tem dólar registrado.',true); return; }
+  const f={}; if(base.dolar) f.usd=base.dolar/ref.dolar;
+  if(base.dolar&&base.ibmUsd&&ref.ibmUsd) f.ibm=(base.ibmUsd*base.dolar)/(ref.ibmUsd*ref.dolar);
+  if(base.dolar&&base.btcUsd&&ref.btcUsd) f.btc=(base.btcUsd*base.dolar)/(ref.btcUsd*ref.dolar);
+  for(const a of ASSETS) if(a.px && f[a.px] && ref[a.k]) $('#f_'+a.k).value=fmtIn(+(ref[a.k]*f[a.px]).toFixed(2));
+  updTotals(); toast('IBM, ESPP, Bitcoin e Avenue recalculados a partir da última quinzena. Ajuste se houve compra/venda.');
+};
+$('#btnCancelEdit').onclick=resetForm;
+$('#qForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const r=readForm(); if(!r.data) return;
+  const R=rows();
+  if(S.editDate && S.editDate!==r.data){ const i=R.findIndex(x=>x.data===S.editDate); if(i>=0) R.splice(i,1); }
+  const i=R.findIndex(x=>x.data===r.data);
+  if(i>=0) R[i]=r; else { R.push(r); R.sort((a,b)=>a.data.localeCompare(b.data)); }
+  const msg=(i>=0?'Edita':'Adiciona')+' quinzena '+dBR(r.data);
+  $('#btnSaveQ').textContent='Salvando…';
+  await persist(msg);
+  $('#btnSaveQ').textContent='Salvar quinzena';
+  renderOverview(); renderHistory(); resetForm(); show('overview');
+});
+
+/* ================= history ================= */
+function renderHistory(){
+  const f=$('#hFilter').value.trim();
+  const R=rows().map((r,i,a)=>({r,p:a[i-1]})).reverse().filter(({r})=>!f || dBR(r.data).includes(f) || (r.obs||'').toLowerCase().includes(f.toLowerCase()));
+  const head=`<tr><th>Data</th><th class="r">Total</th><th class="r">Var.</th><th class="r">Sem Passarim</th>${ASSETS.map(a=>`<th class="r">${a.l}</th>`).join('')}<th class="r">Deborah</th><th class="r">Dólar</th><th class="r">BTC US$</th><th class="r">IBM US$</th><th>Obs.</th><th></th></tr>`;
+  const n=v=>v==null?'<span style="color:var(--dim)">—</span>':brl0(v);
+  $('#hTable').innerHTML=head+R.map(({r,p})=>{ const d=p?r.total-p.total:null; return `<tr>
+    <td><b>${dBR(r.data)}</b></td><td class="r num"><b>${brl0(r.total)}</b></td>
+    <td class="r num ${d!=null?cls(d):''}">${d!=null?pct(d/p.total):''}</td><td class="r num">${n(r.semPassarim)}</td>
+    ${ASSETS.map(a=>`<td class="r num">${n(r[a.k])}</td>`).join('')}<td class="r num">${n(r.deborah)}</td>
+    <td class="r num">${r.dolar!=null?r.dolar.toFixed(2).replace('.',','):''}</td><td class="r num">${r.btcUsd!=null?fUSD0.format(r.btcUsd):''}</td><td class="r num">${r.ibmUsd!=null?fUSD.format(r.ibmUsd):''}</td>
+    <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;color:var(--muted)" title="${esc(r.obs)}">${esc(r.obs)}</td>
+    <td><button class="ico" data-ed="${r.data}" title="Editar">✏️</button><button class="ico" data-del="${r.data}" title="Excluir">🗑️</button></td></tr>`; }).join('');
+  $$('[data-ed]').forEach(b=>b.onclick=()=>{ const r=rows().find(x=>x.data===b.dataset.ed); S.editDate=r.data; $('#formTitle').textContent='Editando '+dBR(r.data); fillForm(r,r.data); show('form'); });
+  $$('[data-del]').forEach(b=>b.onclick=async()=>{
+    if(!b.dataset.arm){ b.dataset.arm=1; b.textContent='Confirmar?'; b.style.color='var(--neg)'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.arm; b.textContent='🗑️'; b.style.color=''; } },3000); return; }
+    const R=rows(); R.splice(R.findIndex(x=>x.data===b.dataset.del),1);
+    await persist('Remove quinzena '+dBR(b.dataset.del)); renderOverview(); renderHistory(); resetForm();
+  });
+}
+$('#hFilter').addEventListener('input', renderHistory);
+
+/* ================= boletos ================= */
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const mesLabel = ym => { const [y,m]=ym.split('-'); return MESES[+m-1]+'/'+y; };
+const respCls = r => r==='Gus'?'gus':r==='Deh'?'deh':'amb';
+function renderBoletos(){
+  const B=S.data.boletos, I=B.itens;
+  const tot=I.reduce((s,x)=>s+x.valor,0), pago=I.filter(x=>x.pago).reduce((s,x)=>s+x.valor,0);
+  const stat=(l,v,extra='')=>`<div class="card"><h3>${l}</h3><div class="num" style="font-size:24px;font-weight:700">${v}</div>${extra}</div>`;
+  $('#bStats').innerHTML = stat('Mês', mesLabel(B.mes), `<div class="sub">${I.filter(x=>x.pago).length} de ${I.length} contas pagas</div>`)
+    + stat('Total do mês', brl(tot)) + stat('Pago', `<span class="up">${brl(pago)}</span>`, `<div class="bar" style="margin-top:12px"><i style="width:${tot?pago/tot*100:0}%"></i></div>`)
+    + stat('Falta pagar', `<span class="${tot-pago>0?'down':'up'}">${brl(tot-pago)}</span>`);
+  for(const dia of [15,30]){
+    const L=I.filter(x=>+x.dia===dia);
+    $('#b'+dia+'t').textContent=brl(L.reduce((s,x)=>s+x.valor,0));
+    $('#b'+dia).innerHTML = L.length ? L.map(x=>`<div class="bitem ${x.pago?'paid':''}">
+      <button class="chk ${x.pago?'on':''}" data-pay="${x.id}" title="Marcar como pago">${x.pago?'✓':''}</button>
+      <div><div class="nm">${esc(x.conta)}<span class="resp ${respCls(x.resp)}">${esc(x.resp)}</span></div>${x.obs?`<div class="ob">${esc(x.obs)}</div>`:''}</div>
+      <div class="num" style="font-weight:600">${brl(x.valor)}</div>
+      <button class="ico" data-bed="${x.id}" title="Editar">✏️</button></div>`).join('') : '<p class="note">Nenhuma conta.</p>';
+  }
+  $$('[data-pay]').forEach(b=>b.onclick=()=>{ const x=I.find(i=>i.id===b.dataset.pay); x.pago=!x.pago; renderBoletos(); persistSoon('Boletos: '+x.conta+(x.pago?' pago':' em aberto')); });
+  $$('[data-bed]').forEach(b=>b.onclick=()=>{ const x=I.find(i=>i.id===b.dataset.bed); S.editB=x.id;
+    $('#b_conta').value=x.conta; $('#b_dia').value=String(x.dia); $('#b_resp').value=x.resp; $('#b_valor').value=fmtIn(x.valor); $('#b_obs').value=x.obs||'';
+    $('#bFormTitle').textContent='Editar conta'; $('#bDel').classList.remove('hidden'); $('#b_conta').focus(); });
+  // split
+  const by=r=>I.filter(x=>x.resp===r).reduce((s,x)=>s+x.valor,0);
+  const g=by('Gus'), d=by('Deh'), a=by('Gus e Deh'), gs=g+a/2, ds=d+a/2;
+  const row=(n,c,ind,share)=>`<div style="margin-bottom:16px"><div class="row" style="margin-bottom:8px"><span class="resp ${c}" style="margin:0">${n}</span><span class="note">individual ${brl(ind)} + metade do conjunto ${brl(a/2)}</span><span class="spacer"></span><b class="num">${brl(share)}</b><span class="num" style="color:var(--muted);width:60px;text-align:right">${tot?(share/tot*100).toFixed(1).replace('.',','):0}%</span></div><div class="bar"><i style="width:${tot?share/tot*100:0}%;background:${c==='gus'?'var(--acc2)':'var(--vio)'}"></i></div></div>`;
+  $('#bSplit').innerHTML = row('Gus','gus',g,gs)+row('Deh','deh',d,ds)+`<p class="note">Contas conjuntas: <b>${brl(a)}</b> divididas 50/50.</p>`;
+}
+function resetB(){ S.editB=null; $('#bForm').reset(); $('#bFormTitle').textContent='Adicionar conta'; $('#bDel').classList.add('hidden'); }
+$('#bCancel').onclick=resetB;
+$('#bForm').addEventListener('submit', e=>{
+  e.preventDefault(); const I=S.data.boletos.itens;
+  const o={conta:$('#b_conta').value.trim(), dia:+$('#b_dia').value, resp:$('#b_resp').value, valor:parseNum($('#b_valor').value)||0, obs:$('#b_obs').value.trim()};
+  if(S.editB){ Object.assign(I.find(x=>x.id===S.editB), o); } else I.push({id:Math.random().toString(36).slice(2,9), pago:false, ...o});
+  persist('Boletos: '+(S.editB?'edita ':'adiciona ')+o.conta); resetB(); renderBoletos();
+});
+$('#bDel').onclick=()=>{ const b=$('#bDel'); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent='Confirmar exclusão'; setTimeout(()=>{delete b.dataset.arm; b.textContent='Excluir';},3000); return; }
+  const I=S.data.boletos.itens; const i=I.findIndex(x=>x.id===S.editB); const n=I[i].conta; I.splice(i,1); delete b.dataset.arm; b.textContent='Excluir'; resetB(); renderBoletos(); persist('Boletos: remove '+n); };
+$('#bNext').onclick=()=>{ const b=$('#bNext'); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent='Confirmar?'; setTimeout(()=>{delete b.dataset.arm; b.textContent='Virar o mês →';},3000); return; }
+  const B=S.data.boletos; const tot=B.itens.reduce((s,x)=>s+x.valor,0), pago=B.itens.filter(x=>x.pago).reduce((s,x)=>s+x.valor,0);
+  (B.historico??=[]).push({mes:B.mes,total:tot,pago});
+  const [y,m]=B.mes.split('-').map(Number); B.mes = m===12 ? `${y+1}-01` : `${y}-${String(m+1).padStart(2,'0')}`;
+  B.itens.forEach(x=>x.pago=false); delete b.dataset.arm; b.textContent='Virar o mês →';
+  renderBoletos(); persist('Boletos: abre '+mesLabel(B.mes)); };
+
+/* ================= config ================= */
+function renderConfig(){
+  const g=gh(); $('#gh_owner').value=g.owner||''; $('#gh_repo').value=g.repo; $('#gh_branch').value=g.branch||'main'; $('#gh_token').value=g.token||''; $('#fh_key').value=g.finnhub||'';
+  $('#ghStatus').textContent = g.token ? '✓ GitHub configurado neste aparelho' : 'Não configurado: os salvamentos ficam só neste navegador.';
+  renderMeta();
+}
+function renderMeta(){ $('#metaInfo').textContent = S.data?.updatedAt ? 'Última gravação dos dados: '+new Date(S.data.updatedAt).toLocaleString('pt-BR') : ''; }
+$('#ghForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const g={owner:$('#gh_owner').value.trim(), repo:$('#gh_repo').value.trim(), branch:$('#gh_branch').value.trim()||'main', token:$('#gh_token').value.trim(), finnhub:$('#fh_key').value.trim()};
+  localStorage.setItem('fin.gh', JSON.stringify(g));
+  if(g.token){ try { const r=await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}`,{headers:{Authorization:'Bearer '+g.token}}); const j=await r.json();
+    toast(r.ok && j.permissions?.push ? '✓ Acesso de escrita confirmado' : 'Token sem acesso de escrita a esse repositório', !(r.ok&&j.permissions?.push)); } catch { toast('Não consegui falar com o GitHub', true); } }
+  renderConfig(); fetchLive();
+});
+function download(name, text, type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+$('#expJson').onclick=()=>download('financas-backup-'+new Date().toISOString().slice(0,10)+'.json', JSON.stringify(S.data,null,1), 'application/json');
+$('#expCsv').onclick=()=>{
+  const cols=['data','total','semPassarim',...ASSETS.map(a=>a.k),'deborah','dolar','btcUsd','ibmUsd','obs'];
+  const head=['Data','Patrimônio Total','Total s/ Passarim',...ASSETS.map(a=>a.l),'Deborah','Dólar','Bitcoin (US$)','Cotação IBM (US$)','Observações'];
+  const q=v=>v==null?'':typeof v==='number'?String(v).replace('.',','):'"'+String(v).replace(/"/g,'""')+'"';
+  download('financas-historico.csv', '﻿'+[head.join(';'),...rows().map(r=>cols.map(c=>c==='data'?dBR(r.data):q(r[c])).join(';'))].join('\n'), 'text/csv');
+};
+</script>
+</body>
+</html>
