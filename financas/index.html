@@ -388,13 +388,16 @@ async function fetchLive(){
     const j = await (await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true')).json();
     L.btc = {v:j.bitcoin.usd, chg:j.bitcoin.usd_24h_change/100, src:'CoinGecko', ts:Date.now()};
   } catch {} }
-  try {
-    const q = await (await fetch(QUOTES_FILE+'?t='+Date.now(), {cache:'no-store'})).json();
-    const ts = Date.parse(q.updatedAt);
-    if(q.ibm) L.ibm = {v:q.ibm.price, chg:q.ibm.prevClose? q.ibm.price/q.ibm.prevClose-1 : null, src:'Yahoo (GitHub Action)', ts};
-    if(!L.usd && q.usdbrl) L.usd = {v:q.usdbrl.price, chg:q.usdbrl.prevClose? q.usdbrl.price/q.usdbrl.prevClose-1:null, src:'Yahoo', ts};
-    if(!L.btc && q.btcusd) L.btc = {v:q.btcusd.price, chg:q.btcusd.prevClose? q.btcusd.price/q.btcusd.prevClose-1:null, src:'Yahoo', ts};
-  } catch {}
+  // IBM (e reserva de dólar/BTC): ao vivo pelo Apps Script; se falhar, quotes.json da Action
+  let q=null, srcQ='Yahoo (ao vivo)';
+  try { q = await (await fetch(API_URL+'?q=1', {cache:'no-store'})).json(); if(!q?.ibm) q=null; } catch {}
+  if(!q){ try { q = await (await fetch(QUOTES_FILE+'?t='+Date.now(), {cache:'no-store'})).json(); srcQ='Yahoo (cópia do GitHub)'; } catch {} }
+  if(q){
+    const ts = q.ibm?.time ? q.ibm.time*1000 : Date.parse(q.updatedAt);
+    if(q.ibm) L.ibm = {v:q.ibm.price, chg:q.ibm.prevClose? q.ibm.price/q.ibm.prevClose-1 : null, src:srcQ, ts};
+    if(!L.usd && q.usdbrl) L.usd = {v:q.usdbrl.price, chg:q.usdbrl.prevClose? q.usdbrl.price/q.usdbrl.prevClose-1:null, src:'Yahoo', ts:Date.parse(q.updatedAt)};
+    if(!L.btc && q.btcusd) L.btc = {v:q.btcusd.price, chg:q.btcusd.prevClose? q.btcusd.price/q.btcusd.prevClose-1:null, src:'Yahoo', ts:Date.parse(q.updatedAt)};
+  }
   const ok = L.usd || L.btc || L.ibm;
   $('#liveDot').classList.toggle('live', !!ok);
   $('#liveTxt').textContent = ok ? 'ao vivo · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : 'cotações indisponíveis';
