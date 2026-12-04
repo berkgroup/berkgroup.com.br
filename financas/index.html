@@ -65,9 +65,11 @@ main{max-width:1240px;margin:0 auto;padding:24px 20px 80px}
 .card h3{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .mb{margin-bottom:16px}
 .hero{background:linear-gradient(160deg,#13213a 0%,#111a31 60%);position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,.18),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.hero:after{content:"";pointer-events:none;z-index:0;position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,.18),transparent 70%)}
 .big{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
 @media(max-width:640px){.big{font-size:34px}}
+
 .sub{color:var(--muted);font-size:13px;margin-top:6px}
 .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .chip{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:130px}
@@ -122,6 +124,49 @@ tr:hover td{background:rgba(255,255,255,.015)}
 .note code{background:var(--bg2);padding:2px 6px;border-radius:5px;font-size:12px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .spacer{flex:1}
+nav button i{display:none;font-style:normal}
+.donutwrap{grid-template-columns:200px 1fr;align-items:center;gap:20px}.ch.donut{height:200px}
+td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-index:1}th:first-child{z-index:2}
+
+/* ===== celular ===== */
+@media(max-width:640px){
+  html,body{font-size:14px;overflow-x:hidden}
+  header{backdrop-filter:none;-webkit-backdrop-filter:none;background:#0a0f1e}
+  main>section,.grid>*{min-width:0}
+  header .hwrap{padding:10px 14px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:30;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+      background:rgba(10,15,30,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+  nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;font-size:10.5px;flex:1;border-radius:10px}
+  nav button i{display:block;font-size:19px;line-height:1}
+  nav button.on{background:var(--card2)}
+  main{padding:14px 12px calc(90px + env(safe-area-inset-bottom))}
+  .grid{gap:12px}.mb{margin-bottom:12px}
+  .card{padding:16px;border-radius:14px}
+  .card h3{font-size:11.5px;margin-bottom:12px;flex-wrap:wrap}
+  .big{font-size:30px}
+  .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .chip{min-width:0;padding:8px 9px}.chip b{font-size:13px}.chip small{font-size:9.5px}.chip span{font-size:11px!important}
+  #tickers{grid-template-columns:repeat(3,minmax(78vw,1fr));overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px 12px;padding:0 12px;scrollbar-width:none}
+  #tickers::-webkit-scrollbar{display:none}
+  #tickers .card{scroll-snap-align:center}
+  .tick .val{font-size:24px}
+  .ch{height:230px}.ch.lg{height:250px}.ch.sm{height:230px}
+  #cAssets{min-height:320px}.card .ch.sm:has(#cAssets){height:330px}
+  .donutwrap{grid-template-columns:1fr;gap:14px}.ch.donut{height:190px}
+  .legend div{font-size:13px}
+  .seg button{padding:5px 8px}
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  input,select{padding:11px 10px;font-size:16px}
+  .totbar{bottom:calc(70px + env(safe-area-inset-bottom));gap:10px 16px;padding:12px 14px}
+  .totbar .t{font-size:19px}.totbar .sp{display:none}
+  .totbar .btn{flex:1}
+  .bitem{grid-template-columns:28px 1fr auto auto;gap:10px;padding:12px 0}
+  .bitem .nm{font-size:14px}.resp{display:inline-block;margin:4px 0 0}
+  #bStats .card div.num{font-size:19px!important}
+  .tscroll{max-height:none}
+  table{font-size:12.5px}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -131,11 +176,11 @@ tr:hover td{background:rgba(255,255,255,.015)}
 <header><div class="hwrap">
   <div class="logo"><i>₿</i><span>Finanças</span></div>
   <nav id="nav">
-    <button data-v="overview" class="on">Visão geral</button>
-    <button data-v="form">Nova quinzena</button>
-    <button data-v="history">Histórico</button>
-    <button data-v="boletos">Boletos</button>
-    <button data-v="config">Configurações</button>
+    <button data-v="overview" class="on"><i>📊</i><span>Visão geral</span></button>
+    <button data-v="form"><i>➕</i><span>Nova quinzena</span></button>
+    <button data-v="history"><i>🗂️</i><span>Histórico</span></button>
+    <button data-v="boletos"><i>🧾</i><span>Boletos</span></button>
+    <button data-v="config"><i>⚙️</i><span>Ajustes</span></button>
   </nav>
   <div class="hright"><div class="sync"><i class="dot" id="liveDot"></i><span class="t" id="liveTxt">cotações…</span></div>
 </div>
@@ -170,8 +215,8 @@ tr:hover td{background:rgba(255,255,255,.015)}
 
   <div class="grid g2 mb">
     <div class="card"><h3>Composição atual</h3>
-      <div class="grid" style="grid-template-columns:200px 1fr;align-items:center;gap:20px">
-        <div class="ch sm" style="height:200px"><canvas id="cDonut"></canvas></div>
+      <div class="grid donutwrap">
+        <div class="ch donut"><canvas id="cDonut"></canvas></div>
         <div class="legend" id="donutLegend"></div>
       </div>
     </div>
@@ -421,9 +466,10 @@ function boot(){
   $$('#segPass button').forEach(b=>b.onclick=()=>{ S.withPass=b.dataset.p==='1'; seg('#segPass',b); renderOverview(); });
   $$('#segRange button').forEach(b=>b.onclick=()=>{ S.range=+b.dataset.r; seg('#segRange',b); chartEvo(); });
   $$('#segQuote button').forEach(b=>b.onclick=()=>{ S.quote=b.dataset.q; seg('#segQuote',b); chartQuote(); });
-  Chart.defaults.color='#8a95b3'; Chart.defaults.font.family='Inter'; Chart.defaults.borderColor='rgba(36,48,79,.6)';
+  Chart.defaults.color='#8a95b3'; Chart.defaults.layout.padding={left:4}; Chart.defaults.font.family='Inter'; Chart.defaults.borderColor='rgba(36,48,79,.6)';
   Chart.defaults.plugins.tooltip.backgroundColor='#17213b'; Chart.defaults.plugins.tooltip.borderColor='#24304f'; Chart.defaults.plugins.tooltip.borderWidth=1; Chart.defaults.plugins.tooltip.padding=10;
   renderOverview(); renderHistory(); resetForm(); renderBoletos(); renderConfig();
+  document.fonts?.ready.then(()=>renderOverview());   // remede os rótulos depois que a fonte carrega
   fetchLive(); setInterval(fetchLive, 300000);
 }
 function seg(sel,b){ $$(sel+' button').forEach(x=>x.classList.toggle('on',x===b)); }
@@ -474,6 +520,7 @@ function renderTickers(){
 }
 
 /* charts */
+const MOB = () => matchMedia('(max-width:640px)').matches;
 function mk(id, cfg){ S.charts[id]?.destroy(); S.charts[id]=new Chart(document.getElementById(id), cfg); }
 function grad(ctx, c){ const g=ctx.createLinearGradient(0,0,0,340); g.addColorStop(0,c+'55'); g.addColorStop(1,c+'00'); return g; }
 const yMoney = {ticks:{callback:v=>cmp(v)}, grid:{color:'rgba(36,48,79,.5)'}};
@@ -486,7 +533,7 @@ function chartEvo(){
     {label:'Sem Passarim',data:R.map(r=>r.semPassarim??r.total),borderColor:'#22d3ee',borderDash:[5,4],fill:false,tension:.3,pointRadius:0,borderWidth:1.6},
   ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
     plugins:{legend:{labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`}}},
-    scales:{x:{ticks:{maxTicksLimit:8,maxRotation:0},grid:{display:false}},y:yMoney}}});
+    scales:{x:{ticks:{maxTicksLimit:MOB()?4:8,maxRotation:0},grid:{display:false}},y:yMoney}}});
 }
 function catTotals(r){ const o={}; for(const a of ASSETS){ if(!S.withPass && a.k==='passarim') continue; o[a.c]=(o[a.c]||0)+(r[a.k]||0);} return o; }
 function chartDonut(){
@@ -499,7 +546,7 @@ function chartAssets(){
   const L=last(); const A=ASSETS.filter(a=>(L[a.k]||0)>0 && (S.withPass||a.k!=='passarim')).sort((a,b)=>L[b.k]-L[a.k]);
   mk('cAssets',{type:'bar',data:{labels:A.map(a=>a.l),datasets:[{data:A.map(a=>L[a.k]),backgroundColor:A.map(a=>CATS[a.c].col+'cc'),borderRadius:6,barThickness:14}]},
     options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+brl0(c.raw)}}},
-    scales:{x:{...yMoney},y:{grid:{display:false},ticks:{autoSkip:false,font:{size:12}}}}}});
+    scales:{x:{...yMoney,ticks:{...yMoney.ticks,maxTicksLimit:MOB()?4:8,maxRotation:0}},y:{grid:{display:false},ticks:{autoSkip:false,font:{size:MOB()?11:12}}}}}});
 }
 function yearEnds(){ const m={}; for(const r of rows()) m[r.data.slice(0,4)]=r; return Object.entries(m); }
 function chartYear(){
@@ -513,7 +560,7 @@ function chartStack(){
   const keys=Object.keys(CATS);
   mk('cStack',{type:'line',data:{labels:R.map(r=>dBR(r.data)),datasets:keys.map(k=>({label:CATS[k].l,data:R.map(r=>catTotals(r)[k]||0),backgroundColor:CATS[k].col+'aa',borderColor:CATS[k].col,borderWidth:1,fill:true,pointRadius:0,tension:.25}))},
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7,font:{size:11}}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`}}},
-    scales:{x:{ticks:{maxTicksLimit:6,maxRotation:0},grid:{display:false}},y:{...yMoney,stacked:true}}}});
+    scales:{x:{ticks:{maxTicksLimit:MOB()?4:6,maxRotation:0},grid:{display:false}},y:{...yMoney,stacked:true}}}});
 }
 function chartQuote(){
   const k=S.quote, R=rows().filter(r=>r[k]!=null);
@@ -522,7 +569,7 @@ function chartQuote(){
   const ctx=$('#cQuote').getContext('2d');
   mk('cQuote',{type:'line',data:{labels:R.map(r=>dBR(r.data)),datasets:[{data:R.map(r=>r[k]),borderColor:col,backgroundColor:grad(ctx,col),fill:true,tension:.3,pointRadius:2,borderWidth:2}]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmt(c.raw)}}},
-    scales:{x:{ticks:{maxTicksLimit:8,maxRotation:0},grid:{display:false}},y:{ticks:{callback:fmt},grid:{color:'rgba(36,48,79,.5)'}}}}});
+    scales:{x:{ticks:{maxTicksLimit:MOB()?4:8,maxRotation:0},grid:{display:false}},y:{ticks:{callback:fmt},grid:{color:'rgba(36,48,79,.5)'}}}}});
 }
 
 /* ================= form ================= */
