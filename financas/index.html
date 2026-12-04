@@ -137,7 +137,7 @@ tr:hover td{background:rgba(255,255,255,.015)}
 .simrow{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;margin-bottom:10px;color:var(--muted)}
 .simrow b{font-size:15px}
 .tick input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;padding:0;border:0;border-radius:99px;outline:none;touch-action:pan-y;
-  background:linear-gradient(90deg,var(--neg) 0%,rgba(248,113,113,.25) calc(50% - 1px),var(--dim) 50%,rgba(52,211,153,.25) calc(50% + 1px),var(--acc) 100%)}
+  background:linear-gradient(90deg,rgba(248,113,113,.55),var(--line) 50%,rgba(52,211,153,.55))}
 .tick input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--warn);box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:grab}
 .tick input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--warn);cursor:grab}
 .ticks{display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-top:8px}
@@ -413,7 +413,7 @@ const sumAssets = r => ASSETS.reduce((s,a)=>s+(r[a.k]||0),0);
 /* ================= state ================= */
 const te=new TextEncoder();
 const toB64 = buf => { const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); };
-const S = { sim:{on:false, ibm:100, usd:100, btc:100}, dirty:new Set(), data:null, withPass:true, range:3, quote:'ibmUsd', charts:{}, live:{}, editDate:null, editB:null };
+const S = { sim:{on:false, ibm:null, usd:null, btc:null}, dirty:new Set(), data:null, withPass:true, range:3, quote:'ibmUsd', charts:{}, live:{}, editDate:null, editB:null };
 const rows = () => S.data.patrimonio;
 const last = () => rows()[rows().length-1];
 
@@ -479,7 +479,7 @@ async function fetchLive(){
 }
 
 /* repricing factors vs last registered quotes */
-const eff = k => { const l=S.live[k]; if(!l) return undefined; return S.sim.on ? {...l, v:l.v*S.sim[k]/100} : l; };
+const eff = k => { const l=S.live[k]; if(!l) return undefined; return S.sim.on && S.sim[k]!=null ? {...l, v:S.sim[k]} : l; };
 function factors(base){
   const L={ibm:eff('ibm'), usd:eff('usd'), btc:eff('btc')}, f={};
   const d0=base.dolar, d1=L.usd?.v;
@@ -494,7 +494,7 @@ function boot(){
   $$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
   $$('#segPass button').forEach(b=>b.onclick=()=>{ S.withPass=b.dataset.p==='1'; seg('#segPass',b); renderOverview(); });
   $('#simOn').onchange=e=>{ S.sim.on=e.target.checked; renderTickers(); renderEstimate(); };
-  $('#simReset').onclick=()=>{ S.sim.ibm=S.sim.usd=S.sim.btc=100; renderTickers(); renderEstimate(); };
+  $('#simReset').onclick=()=>{ S.sim.ibm=S.sim.usd=S.sim.btc=null; renderTickers(); renderEstimate(); };
   $$('#segRange button').forEach(b=>b.onclick=()=>{ S.range=+b.dataset.r; seg('#segRange',b); chartEvo(); });
   $$('#segQuote button').forEach(b=>b.onclick=()=>{ S.quote=b.dataset.q; seg('#segQuote',b); chartQuote(); });
   Chart.defaults.color='#8a95b3'; Chart.defaults.layout.padding={left:4}; Chart.defaults.font.family='Inter'; Chart.defaults.borderColor='rgba(36,48,79,.6)';
@@ -534,18 +534,19 @@ function renderEstimate(){
   const ok = Object.keys(f).length>0;
   $('.est').classList.toggle('simon', S.sim.on);
   $('.est h3 span').textContent = S.sim.on ? 'Estimativa simulada' : 'Estimativa ao vivo';
-  $('#estSub').textContent = S.sim.on ? `Cenário: IBM ${sp(S.sim.ibm)}, dólar ${sp(S.sim.usd)}, Bitcoin ${sp(S.sim.btc)} sobre as cotações de agora.` : 'IBM, ESPP, Bitcoin e Avenue reprecificados com as cotações de agora.';
+  $('#estSub').textContent = S.sim.on ? `Cenário: IBM ${eff('ibm')?fUSD.format(eff('ibm').v):'—'} (${sp('ibm')}), dólar ${eff('usd')?'R$ '+eff('usd').v.toFixed(2).replace('.',','):'—'} (${sp('usd')}), Bitcoin ${eff('btc')?fUSD0.format(eff('btc').v):'—'} (${sp('btc')}).` : 'IBM, ESPP, Bitcoin e Avenue reprecificados com as cotações de agora.';
   $('#estVal').textContent = ok ? brl(tot) : '—';
   const d = tot-val(L);
   $('#estBadge').className='badge '+(ok?cls(d):''); $('#estBadge').textContent = ok ? sgn(d)+' vs. '+dBR(L.data) : 'aguardando cotações';
   $('#estLegend').innerHTML = lines.map(([l,dv])=>`<div><i style="background:${dv>=0?'var(--acc)':'var(--neg)'}"></i><span>${l}</span><b class="num ${cls(dv)}">${sgn(dv)}</b></div>`).join('');
 }
 const TK=[
-  {k:'ibm', lab:'Ações IBM (US$)', base:'ibmUsd', fmt:v=>fUSD.format(v)},
-  {k:'usd', lab:'Dólar (R$)',      base:'dolar',  fmt:v=>'R$ '+v.toFixed(4).replace('.',',')},
-  {k:'btc', lab:'Bitcoin (US$)',   base:'btcUsd', fmt:v=>fUSD0.format(v)},
+  {k:'ibm', lab:'Ações IBM (US$)', base:'ibmUsd', fmt:v=>fUSD.format(v), min:100,   max:500,    step:1,    marks:[100,200,300,400,500], short:v=>'$'+v},
+  {k:'usd', lab:'Dólar (R$)',      base:'dolar',  fmt:v=>'R$ '+v.toFixed(4).replace('.',','), min:4, max:8, step:0.01, marks:[4,5,6,7,8], short:v=>'R$'+v},
+  {k:'btc', lab:'Bitcoin (US$)',   base:'btcUsd', fmt:v=>fUSD0.format(v), min:20000, max:200000, step:500, marks:[20000,65000,110000,155000,200000], short:v=>'$'+(v/1000)+'k'},
 ];
-const sp = n => n===100 ? '0%' : (n>100?'+':'−')+Math.abs(n-100)+'%';
+const simPct = k => { const l=S.live[k]; return l && S.sim[k]!=null ? S.sim[k]/l.v-1 : 0; };
+const sp = k => { const p=simPct(k); return Math.abs(p)<0.0005 ? '0%' : (p>0?'+':'−')+(Math.abs(p)*100).toFixed(1).replace('.',',')+'%'; };
 function renderTickers(){
   if(!S.data) return;
   const box=$('#tickers');
@@ -556,13 +557,14 @@ function renderTickers(){
       <div class="meta" data-f="meta"></div>
       <div class="sim hidden" data-f="sim">
         <div class="simrow"><span>Variação simulada</span><b class="num" data-f="pct">0%</b></div>
-        <input type="range" min="0" max="200" step="1" value="100" data-k="${t.k}" aria-label="Simular ${t.lab}">
-        <div class="ticks"><button type="button" data-set="0">0</button><button type="button" data-set="50">−50%</button><button type="button" data-set="100">atual</button><button type="button" data-set="150">+50%</button><button type="button" data-set="200">2×</button></div>
+        <input type="range" min="${t.min}" max="${t.max}" step="${t.step}" value="${t.min}" data-k="${t.k}" aria-label="Simular ${t.lab}">
+        <div class="ticks">${t.marks.map(m=>`<button type="button" data-set="${m}">${t.short(m)}</button>`).join('')}</div>
+        <div class="ticks" style="justify-content:center;margin-top:4px"><button type="button" data-set="live">↺ voltar ao valor atual</button></div>
       </div></div>`).join('');
     TK.forEach(t=>{
       const c=$('#tk_'+t.k), r=c.querySelector('input[type=range]');
       r.addEventListener('input',()=>{ S.sim[t.k]=+r.value; renderTickers(); renderEstimate(); });
-      c.querySelectorAll('[data-set]').forEach(btn=>btn.onclick=()=>{ S.sim[t.k]=+btn.dataset.set; renderTickers(); renderEstimate(); });
+      c.querySelectorAll('[data-set]').forEach(btn=>btn.onclick=()=>{ S.sim[t.k]= btn.dataset.set==='live' ? null : +btn.dataset.set; renderTickers(); renderEstimate(); });
     });
   }
   const L=last(), on=S.sim.on;
@@ -580,11 +582,12 @@ function renderTickers(){
     q('meta').innerHTML = (base?`Registrado em ${dBR(L.data)}: ${t.fmt(base)} · <span class="${vs!=null?cls(vs):''}">${pct(vs)}</span>`:'')
       + (live ? `<br>${brlBtc}${on?`ao vivo: ${t.fmt(live.v)}`:`fonte: ${live.src}${when(live)}`}` : '');
     q('sim').classList.toggle('hidden', !on);
-    const p=q('pct'); p.textContent=sp(S.sim[t.k]); p.className='num '+(S.sim[t.k]===100?'':cls(S.sim[t.k]-100));
-    const r=c.querySelector('input[type=range]'); if(+r.value!==S.sim[t.k]) r.value=S.sim[t.k];
+    const p=q('pct'); p.textContent=sp(t.k); p.className='num '+(S.sim[t.k]==null?'':cls(simPct(t.k)));
+    const r=c.querySelector('input[type=range]'); const rv = S.sim[t.k]!=null ? S.sim[t.k] : (live ? Math.min(t.max,Math.max(t.min,live.v)) : t.min);
+    if(+r.value!==rv) r.value=rv;
   }
   $('#simbar').classList.toggle('on', on);
-  $('#simReset').classList.toggle('hidden', !on || (S.sim.ibm===100&&S.sim.usd===100&&S.sim.btc===100));
+  $('#simReset').classList.toggle('hidden', !on || (S.sim.ibm==null&&S.sim.usd==null&&S.sim.btc==null));
   $('#simNote').textContent = on ? 'Arraste as barras: a estimativa acima muda na hora. Nada é salvo.' : 'Ligue para testar cenários de IBM, dólar e Bitcoin na estimativa.';
 }
 
