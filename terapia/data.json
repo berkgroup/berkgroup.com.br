@@ -1,24 +1,47 @@
 {
   "updatedAt": "2026-12-07",
-  "plano": {
-    "carta": 120000,
-    "embutidoPct": 25,
-    "proprioPct": 25,
-    "prazo": 240,
-    "produto": "Consórcio Imóvel Embracon · PSE 240 meses"
-  },
-  "cotas": [
-    {"membro": "Gustavo",  "grupo": "7255", "cota": "4381", "sorteio": 13, "assembleia": 15, "vencimento": 10, "contempladaEm": null},
-    {"membro": "Thiago",   "grupo": "7261", "cota": "3170", "sorteio": 16, "assembleia": 18, "vencimento": 16, "contempladaEm": null},
-    {"membro": "Fernando", "grupo": "7261", "cota": "4135", "sorteio": 16, "assembleia": 18, "vencimento": 16, "contempladaEm": null},
-    {"membro": "Raphael",  "grupo": "7259", "cota": "3813", "sorteio": 16, "assembleia": 18, "vencimento": 16, "contempladaEm": null}
-  ],
-  "meses": [
+  "estrategias": [
     {
-      "mes": "2026-12",
-      "lanceDadoEm": "2026-12-07",
-      "mensagem": "Galera, lances de dezembro já dados nas 4 cartas. Agora é torcer na Loteria Federal 🍀",
-      "resultados": {"4381": "aguardando", "3170": "aguardando", "4135": "aguardando", "3813": "aguardando"}
+      "id": "imovel",
+      "nome": "Imóvel",
+      "plano": {
+        "carta": 120000, "embutidoPct": 25, "proprioPct": 25,
+        "produto": "Consórcio Imóvel Embracon · PSE 240 meses",
+        "abatimento": "reduzir a parcela",
+        "objetivo": "Alavancagem: contemplar cedo e deixar o crédito trabalhando, com parcela baixa.",
+        "correcao": "INCC"
+      },
+      "cotas": [
+        {"membro": "Gustavo",  "grupo": "7255", "cota": "4381", "sorteio": 13, "assembleia": 15, "vencimento": 10, "contempladaEm": null},
+        {"membro": "Thiago",   "grupo": "7261", "cota": "3170", "sorteio": 16, "assembleia": 18, "vencimento": 16, "contempladaEm": null},
+        {"membro": "Fernando", "grupo": "7261", "cota": "4135", "sorteio": 16, "assembleia": 18, "vencimento": 16, "contempladaEm": null},
+        {"membro": "Raphael",  "grupo": "7259", "cota": "3813", "sorteio": 16, "assembleia": 18, "vencimento": 16, "contempladaEm": null}
+      ],
+      "meses": [
+        {"mes": "2026-12", "lanceDadoEm": "2026-12-07",
+         "mensagem": "Galera, lances de dezembro já dados nas 4 cartas. Agora é torcer na Loteria Federal 🍀",
+         "resultados": {"4381": "aguardando", "3170": "aguardando", "4135": "aguardando", "3813": "aguardando"}}
+      ]
+    },
+    {
+      "id": "auto",
+      "nome": "Auto",
+      "plano": {
+        "carta": 140000, "embutidoPct": 25, "proprioPct": 25,
+        "produto": "Consórcio Auto Embracon · ASE 90 meses",
+        "abatimento": "reduzir o prazo",
+        "objetivo": "Carro: contemplar cedo e usar o lance para encurtar o plano (na simulação, ~53 meses restantes após contemplar na 6ª parcela).",
+        "correcao": "IPCA"
+      },
+      "cotas": [
+        {"membro": "Gustavo", "grupo": "9957", "cota": "458",  "sorteio": 13, "assembleia": 15, "vencimento": 10, "contempladaEm": null},
+        {"membro": "Thiago",  "grupo": "9954", "cota": "1405", "sorteio": 13, "assembleia": 15, "vencimento": 10, "contempladaEm": null}
+      ],
+      "meses": [
+        {"mes": "2026-12", "lanceDadoEm": "2026-12-07",
+         "mensagem": "Lances de dezembro dados nas 2 cartas de auto 🚗",
+         "resultados": {"458": "aguardando", "1405": "aguardando"}}
+      ]
     }
   ]
 }
