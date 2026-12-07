@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0f1e">
+<title>Terapia Group · Consórcio</title>
+<link rel="icon" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0a0f1e; --bg2:#0f1629; --card:#121a30; --card2:#17213b; --line:#24304f;
+  --text:#e8ecf7; --muted:#8a95b3; --dim:#5d6886;
+  --acc:#34d399; --acc2:#22d3ee; --neg:#f87171; --warn:#fbbf24; --vio:#a78bfa; --org:#fb923c;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(1200px 600px at 10% -10%,rgba(167,139,250,.09),transparent 60%),radial-gradient(900px 500px at 100% 0,rgba(34,211,238,.07),transparent 60%),var(--bg)}
+.num{font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select{font:inherit;color:var(--text);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--acc2)}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500}
+header{position:sticky;top:0;z-index:20;background:rgba(10,15,30,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.logo i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--vio),var(--acc2));display:grid;place-items:center;font-style:normal;color:#0a0f1e;font-size:16px}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{padding:8px 14px;border-radius:10px;color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap}
+nav button.on{background:var(--card2);color:var(--text)}
+nav button:hover{color:var(--text)}
+.upd{font-size:12px;color:var(--muted);white-space:nowrap}
+main{max-width:1240px;margin:0 auto;padding:24px 20px 80px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.g-hero{grid-template-columns:1.4fr 1fr;align-items:start}
+@media(max-width:980px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g-hero{grid-template-columns:1fr}}
+@media(max-width:640px){nav{order:3;flex-basis:100%}.upd{margin-left:auto}.g2{grid-template-columns:1fr}.hwrap{padding:10px 14px;flex-wrap:wrap}main{padding:16px 14px 80px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card h3{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mb{margin-bottom:16px}
+.hero{background:linear-gradient(160deg,#1a1a3a 0%,#111a31 60%);position:relative;overflow:hidden}
+.hero>*{position:relative;z-index:1}
+.hero:after{content:"";pointer-events:none;z-index:0;position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.2),transparent 70%)}
+.big{font-size:42px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+@media(max-width:640px){.big{font-size:32px}}
+.sub{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.5}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.chip{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}
+.chip b{display:block;font-size:15px;margin-top:2px}
+.chip small{color:var(--muted);font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.kpi small{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.kpi b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.kpi span{font-size:12.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid rgba(36,48,79,.6);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.r{text-align:right}
+.tw{overflow-x:auto;margin:0 -6px}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--bg2);color:var(--muted)}
+.t-ok{color:var(--acc);border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}
+.t-wait{color:var(--warn);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
+.t-no{color:var(--muted)}
+.t-imo{color:var(--vio);border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.08)}
+.t-auto{color:var(--acc2);border-color:rgba(34,211,238,.35);background:rgba(34,211,238,.08)}
+.members{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:980px){.members{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.members{gap:10px}.members .card{padding:14px}.mem .line{font-size:12.5px}}
+.mem .av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#0a0f1e;margin-bottom:12px}
+.mem h4{font-size:17px;font-weight:700}
+.mem .line{display:flex;justify-content:space-between;font-size:13.5px;padding:7px 0;border-top:1px solid rgba(36,48,79,.6)}
+.mem .line:first-of-type{border-top:0}
+.mem .line span{color:var(--muted)}
+.ev{display:flex;gap:14px;align-items:center;padding:11px 0;border-top:1px solid rgba(36,48,79,.6)}
+.ev:first-child{border-top:0}
+.ev .d{width:52px;text-align:center;flex:none;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:6px 0}
+.ev .d b{display:block;font-size:19px;font-weight:800}
+.ev .d small{font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:600}
+.ev .x{flex:1;min-width:0}
+.ev .x b{font-size:14px;font-weight:600}
+.ev .x div{font-size:12.5px;color:var(--muted);margin-top:2px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:980px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.steps{grid-template-columns:1fr}}
+.step{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.step em{font-style:normal;font-size:11px;font-weight:700;color:var(--vio);letter-spacing:.08em}
+.step b{display:block;margin:6px 0 6px;font-size:15px}
+.step p{font-size:13px;color:var(--muted);line-height:1.5}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(36,48,79,.6);font-size:14px}
+.kv:first-child{border-top:0}
+.kv span{color:var(--muted)}
+.note{font-size:12.5px;color:var(--muted);line-height:1.55}
+.chartbox{position:relative;height:280px}
+.filters{display:flex;gap:10px;flex-wrap:wrap}
+.filters select{width:auto;min-width:140px}
+.empty{color:var(--muted);font-size:14px;padding:18px 0;text-align:center}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="logo"><i>T</i>Terapia Group</div>
+    <nav id="nav">
+      <button data-v="geral" class="on">Visão geral</button>
+      <button data-v="estrategia">Estratégia</button>
+      <button data-v="cotas">Cotas</button>
+      <button data-v="lances">Lances</button>
+    </nav>
+    <div class="upd" id="upd"></div>
+  </div>
+</header>
+
+<main>
+<!-- VISÃO GERAL -->
+<section id="v-geral">
+  <div class="grid g-hero mb">
+    <div class="card hero">
+      <h3>Crédito do grupo</h3>
+      <div class="big num" id="hCredito">—</div>
+      <div class="sub" id="hSub"></div>
+      <div class="chips" id="hChips"></div>
+      <div id="hNext" style="margin-top:22px"></div>
+    </div>
+    <div class="card">
+      <h3>Próximos eventos</h3>
+      <div id="eventos"></div>
+    </div>
+  </div>
+  <div class="members mb" id="members"></div>
+  <div class="card">
+    <h3>Lances do mês <span class="tag" id="mesTag"></span></h3>
+    <div class="tw"><table id="tMes"></table></div>
+  </div>
+</section>
+
+<!-- ESTRATÉGIA -->
+<section id="v-estrategia" class="hidden">
+  <div class="card hero mb">
+    <h3>A estratégia</h3>
+    <div style="font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.35;max-width:820px">Cartas de imóvel de R$ 120 mil com lance fixo de 50% — metade embutida na própria carta, metade com recurso próprio — para antecipar a contemplação e deixar o crédito rendendo até a hora de usar.</div>
+    <div class="sub" id="estSub" style="margin-top:12px"></div>
+  </div>
+  <div class="steps mb">
+    <div class="step"><em>PASSO 1</em><b>Entrar no grupo</b><p>Carta PSE de R$ 120 mil, 240 meses, com redutor “mais por menos 50%”: paga meia parcela até ser contemplado. 1ª parcela pode ir em 3x no cartão.</p></div>
+    <div class="step"><em>PASSO 2</em><b>Lance fixo 50% todo mês</b><p>R$ 30 mil embutidos (25% da carta) + R$ 30 mil de recurso próprio (25%). Só é cobrado se contemplar — boleto em até 5 dias úteis.</p></div>
+    <div class="step"><em>PASSO 3</em><b>Desempate pela loteria</b><p>No lance fixo todos de 50% concorrem iguais; vence a cota mais próxima do 1º prêmio do sorteio. Mais cotas = mais chances.</p></div>
+    <div class="step"><em>PASSO 4</em><b>Crédito liberado</b><p>R$ 90 mil líquidos por carta. Abatimento em “reduzir a parcela”. O crédito pode ficar aplicado (~CDI) até a compra do imóvel.</p></div>
+  </div>
+  <div class="grid g2 mb">
+    <div class="card">
+      <h3>Proposta Embracon (por carta)</h3>
+      <div id="kvPlano"></div>
+    </div>
+    <div class="card">
+      <h3>Simulador</h3>
+      <div class="grid g2" style="gap:12px">
+        <div><label>Nº de cartas</label><input id="sCartas" type="number" min="1" value="1"></div>
+        <div><label>Valor da carta (R$)</label><input id="sCarta" type="number" step="10000" value="120000"></div>
+        <div><label>Contemplação no mês</label><input id="sMes" type="number" min="1" max="240" value="30"></div>
+        <div><label>Lance próprio (% da carta)</label><input id="sProp" type="number" min="0" max="75" value="25"></div>
+      </div>
+      <div id="kvSim" style="margin-top:14px"></div>
+      <p class="note" style="margin-top:10px">Valores escalados proporcionalmente da proposta Embracon (carta de R$ 120 mil). Não considera reajuste anual pelo INCC, que corrige parcela e crédito.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Desembolso acumulado × crédito disponível</h3>
+    <div class="chartbox"><canvas id="chSim"></canvas></div>
+    <p class="note" style="margin-top:10px">A alavancagem está no começo: paga-se meia parcela sobre uma carta cheia e, após a contemplação, já existe crédito líquido bem acima do que saiu do bolso.</p>
+  </div>
+</section>
+
+<!-- COTAS -->
+<section id="v-cotas" class="hidden">
+  <div class="grid g4 mb" id="kCotas"></div>
+  <div class="card">
+    <h3>Cotas</h3>
+    <div class="tw"><table id="tCotas"></table></div>
+    <p class="note" style="margin-top:12px">Fonte: aba “Controle Cotas” da planilha Berk Group.</p>
+  </div>
+</section>
+
+<!-- LANCES -->
+<section id="v-lances" class="hidden">
+  <div class="grid g4 mb" id="kLances"></div>
+  <div class="card mb">
+    <h3>Histórico de lances
+      <span class="filters">
+        <select id="fMembro"><option value="">Todos os membros</option></select>
+        <select id="fMes"><option value="">Todos os meses</option></select>
+      </span>
+    </h3>
+    <div class="tw"><table id="tLances"></table></div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Resultados das assembleias</h3>
+      <div class="tw"><table id="tAss"></table></div>
+    </div>
+    <div class="card">
+      <h3>Notas</h3>
+      <div id="notas"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const brl=(v,d=0)=>v==null?'—':v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const fmtMes=m=>{const[y,mm]=m.split('-');return MESES[+mm-1]+'/'+y.slice(2)};
+const fmtData=d=>{const[y,m,dd]=d.split('-');return dd+'/'+m+'/'+y};
+const COR={Gustavo:'#a78bfa',Thiago:'#22d3ee',Raphael:'#34d399',Fernando:'#fb923c'};
+const RES={aguardando:['Aguardando','t-wait'],contemplada:['Contemplada','t-ok'],nao:['Não contemplada','t-no']};
+let D=null, chart=null;
+
+async function load(){
+  try{ D=await (await fetch('data.json?t='+Date.now())).json(); }
+  catch(e){ document.querySelector('main').innerHTML='<div class="card empty">Não foi possível carregar os dados.</div>'; return; }
+  $('#upd').textContent='Atualizado em '+fmtData(D.updatedAt);
+  renderGeral(); renderEstrategia(); renderCotas(); renderLances();
+}
+
+function contempladas(){ return new Set(D.lances.filter(l=>l.resultado==='contemplada').map(l=>l.grupo+'/'+l.cota)); }
+function isContemplada(c){ return c.status==='contemplada' || contempladas().has(c.grupo+'/'+c.cota); }
+function tipoTag(g){ const t=D.grupos[g]?.tipo||''; return `<span class="tag ${t==='Imóvel'?'t-imo':'t-auto'}">${t}</span>`; }
+
+function proximos(){
+  const hoje=new Date(); hoje.setHours(0,0,0,0);
+  const ev=[];
+  for(const [g,info] of Object.entries(D.grupos)){
+    const cotas=D.cotas.filter(c=>c.grupo===g);
+    const quem=[...new Set(cotas.map(c=>c.membro))].join(', ');
+    for(const [k,lab] of [['sorteio','Sorteio (Loteria Federal)'],['assembleia','Assembleia'],['vencimento','Vencimento da parcela']]){
+      const dia=info[k]; if(!dia) continue;
+      let d=new Date(hoje.getFullYear(),hoje.getMonth(),dia);
+      if(d<hoje) d=new Date(hoje.getFullYear(),hoje.getMonth()+1,dia);
+      ev.push({d,lab,g,quem,n:cotas.length,tipo:info.tipo});
+    }
+  }
+  // agrupa grupos com mesmo evento no mesmo dia
+  const m=new Map();
+  for(const e of ev){ const key=e.d.getTime()+e.lab; if(!m.has(key)) m.set(key,{...e,gs:[]}); m.get(key).gs.push(e); }
+  return [...m.values()].sort((a,b)=>a.d-b.d).slice(0,5);
+}
+
+function renderGeral(){
+  const imo=D.cotas.filter(c=>D.grupos[c.grupo]?.tipo==='Imóvel');
+  const tot=D.cotas.reduce((s,c)=>s+(c.carta||0),0);
+  const totImo=imo.reduce((s,c)=>s+c.carta,0);
+  const nCont=D.cotas.filter(isContemplada).length;
+  $('#hCredito').textContent=brl(tot);
+  $('#hSub').textContent=`${D.cotas.length} cotas entre ${D.membros.length} membros · ${brl(totImo)} em imóvel (estratégia de alavancagem) + ${brl(tot-totImo)} em auto`;
+  const liq=totImo*(1-D.plano.lanceEmbutidoPct/100);
+  $('#hChips').innerHTML=[
+    ['Contempladas',`${nCont} de ${D.cotas.length}`],
+    ['Crédito líquido imóvel',brl(liq)],
+    ['Lance padrão','Fixo 50%'],
+    ['Lances ofertados',String(D.lances.length)]
+  ].map(([a,b])=>`<div class="chip"><small>${a}</small><b class="num">${b}</b></div>`).join('');
+
+  const ass=proximos().find(e=>e.lab==='Assembleia');
+  if(ass){ const dias=Math.round((ass.d-new Date().setHours(0,0,0,0))/864e5);
+    const pct=Math.round(nCont/D.cotas.length*100);
+    $('#hNext').innerHTML=`<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px"><span>Próxima assembleia: <b style="color:var(--text)">${String(ass.d.getDate()).padStart(2,'0')}/${String(ass.d.getMonth()+1).padStart(2,'0')}</b> · ${dias===0?'hoje':dias===1?'amanhã':'em '+dias+' dias'}</span><span>${pct}% das cotas contempladas</span></div>
+      <div style="height:8px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden"><div style="height:100%;width:${Math.max(pct,1)}%;background:linear-gradient(90deg,var(--vio),var(--acc2))"></div></div>`; }
+  $('#eventos').innerHTML=proximos().map(e=>{
+    const dd=e.d; const grupos=e.gs.map(x=>x.g).join(' · ');
+    const quem=[...new Set(e.gs.flatMap(x=>x.quem.split(', ')))].join(', ');
+    return `<div class="ev"><div class="d"><b>${String(dd.getDate()).padStart(2,'0')}</b><small>${MESES[dd.getMonth()]}</small></div>
+      <div class="x"><b>${e.lab}</b><div>Grupo ${grupos} · ${esc(quem)}</div></div></div>`;
+  }).join('');
+
+  $('#members').innerHTML=D.membros.map(m=>{
+    const cs=D.cotas.filter(c=>c.membro===m);
+    const cred=cs.reduce((s,c)=>s+c.carta,0);
+    const nc=cs.filter(isContemplada).length;
+    const nl=D.lances.filter(l=>cs.some(c=>c.grupo===l.grupo&&c.cota===l.cota)).length;
+    return `<div class="card mem"><div class="av" style="background:${COR[m]||'#8a95b3'}">${m[0]}</div><h4>${esc(m)}</h4>
+      <div style="margin-top:10px">
+      <div class="line"><span>Cotas</span><b class="num">${cs.length}</b></div>
+      <div class="line"><span>Crédito</span><b class="num">${brl(cred)}</b></div>
+      <div class="line"><span>Lances ofertados</span><b class="num">${nl}</b></div>
+      <div class="line"><span>Contempladas</span><b class="num">${nc}</b></div></div></div>`;
+  }).join('');
+
+  const meses=[...new Set(D.lances.map(l=>l.mes))].sort();
+  const mes=meses[meses.length-1];
+  $('#mesTag').textContent=mes?fmtMes(mes):'';
+  const ls=D.lances.filter(l=>l.mes===mes);
+  $('#tMes').innerHTML=tabelaLances(ls);
+}
+
+function membroDe(l){ return D.cotas.find(c=>c.grupo===l.grupo&&c.cota===l.cota)?.membro||'—'; }
+function tabelaLances(ls){
+  if(!ls.length) return '<tr><td class="empty">Nenhum lance registrado.</td></tr>';
+  return `<thead><tr><th>Membro</th><th>Tipo</th><th>Grupo / Cota</th><th>Assembleia</th><th>Modalidade</th><th class="r">Lance</th><th class="r">Embutido</th><th class="r">Próprio</th><th>Resultado</th></tr></thead><tbody>`+
+    ls.map(l=>{const [t,c]=RES[l.resultado]||[l.resultado,''];
+      return `<tr><td><b>${esc(membroDe(l))}</b></td><td>${tipoTag(l.grupo)}</td><td class="num">${l.grupo} / ${l.cota}</td>
+      <td class="num">${fmtData(l.assembleia)}${l.numero?` <span style="color:var(--muted)">nº ${l.numero}</span>`:''}</td><td>${esc(l.modalidade)}</td>
+      <td class="r num">${brl(l.valor)}</td><td class="r num">${brl(l.embutido)}</td><td class="r num">${brl(l.proprio)}</td>
+      <td><span class="tag ${c}">${t}</span>${l.obs?` <span style="color:var(--muted);font-size:12.5px">${esc(l.obs)}</span>`:''}</td></tr>`}).join('')+'</tbody>';
+}
+
+function renderEstrategia(){
+  const p=D.plano;
+  $('#estSub').textContent=`${p.administradora} · ${p.produto} · ${p.prazo} meses · reajuste ${p.reajuste}`;
+  const emb=p.carta*p.lanceEmbutidoPct/100, prop=p.carta*p.lanceProprioPct/100;
+  $('#kvPlano').innerHTML=[
+    ['Crédito contratado',brl(p.carta)],
+    ['Crédito liberado (após embutido)',brl(p.carta-emb)],
+    ['1ª parcela',`${p.primeiraParcelaX}x de ${brl(p.primeiraParcela/p.primeiraParcelaX,2)} (${brl(p.primeiraParcela)})`],
+    ['Demais parcelas (meia parcela)',brl(p.parcelaPre)],
+    ['Lance embutido (25%)',brl(emb)],
+    ['Lance recurso próprio (25%)',brl(prop)],
+    ['Representatividade do lance',(p.lanceEmbutidoPct+p.lanceProprioPct)+'%'],
+    ['Contemplação estimada',`parcela ${p.contemplacaoMes}`],
+    ['Parcela pós-contemplação',`${brl(p.parcelaPos)} por ${p.prazoPos} meses`],
+    ['Taxa de administração',p.taxaAdm+'% (≈ '+p.taxaAno.toLocaleString('pt-BR')+'% a.a.)'],
+    ['Taxa de adesão / Fundo de reserva',p.taxaAdesao+'% / '+p.fundoReserva+'%'],
+  ].map(([a,b])=>`<div class="kv"><span>${a}</span><b class="num">${b}</b></div>`).join('');
+  ['#sCartas','#sCarta','#sMes','#sProp'].forEach(id=>$(id).addEventListener('input',sim));
+  sim();
+}
+
+function sim(){
+  const p=D.plano;
+  const n=Math.max(1,+$('#sCartas').value||1), carta=Math.max(0,+$('#sCarta').value||0);
+  const mes=Math.min(239,Math.max(1,+$('#sMes').value||1)), pp=Math.min(75,Math.max(0,+$('#sProp').value||0));
+  const k=carta/p.carta*n;
+  const p1=p.primeiraParcela*k, pre=p.parcelaPre*k;
+  const emb=carta*n*p.lanceEmbutidoPct/100, prop=carta*n*pp/100;
+  const liq=carta*n-emb;
+  const prazoPos=Math.max(1,p.prazoPos-(mes-p.contemplacaoMes));
+  // parcela pós escalada; com lance próprio diferente de 25% ajusta o saldo proporcionalmente
+  const saldoBase=p.parcelaPos*p.prazoPos*k;
+  const saldo=Math.max(0,saldoBase+(pre*(p.contemplacaoMes-mes))-(prop-carta*n*p.lanceProprioPct/100));
+  const pos=saldo/prazoPos;
+  const ateCont=p1+pre*(mes-1);
+  const desembolsoCont=ateCont+prop;
+  const total=desembolsoCont+pos*prazoPos;
+  $('#kvSim').innerHTML=[
+    ['Crédito contratado',brl(carta*n)],
+    ['Crédito líquido liberado',brl(liq)],
+    ['Pago até a contemplação (parcelas)',brl(ateCont)],
+    ['Lance com recurso próprio',brl(prop)],
+    ['Desembolso total até contemplar',brl(desembolsoCont)],
+    ['Alavancagem na contemplação',(liq/desembolsoCont).toLocaleString('pt-BR',{maximumFractionDigits:1})+'x'],
+    ['Parcela pós-contemplação (aprox.)',`${brl(pos)} × ${prazoPos} meses`],
+    ['Total desembolsado no plano (aprox.)',brl(total)],
+  ].map(([a,b],i)=>`<div class="kv"><span>${a}</span><b class="num" ${i===5?'style="color:var(--vio)"':''}>${b}</b></div>`).join('');
+
+  const labels=[], pago=[], cred=[];
+  let acc=0;
+  const fim=Math.min(240,mes+60);
+  for(let m=1;m<=fim;m++){
+    acc+= m===1?p1:(m<mes?pre:(m===mes?pre+prop:pos));
+    labels.push(m); pago.push(Math.round(acc)); cred.push(m>=mes?liq:0);
+  }
+  const ds=[
+    {label:'Desembolso acumulado',data:pago,borderColor:'#22d3ee',backgroundColor:'rgba(34,211,238,.10)',fill:true,tension:.2,pointRadius:0,borderWidth:2},
+    {label:'Crédito líquido disponível',data:cred,borderColor:'#a78bfa',backgroundColor:'rgba(167,139,250,.08)',fill:true,stepped:true,pointRadius:0,borderWidth:2}
+  ];
+  if(chart){ chart.data.labels=labels; chart.data.datasets=ds; chart.update('none'); return; }
+  chart=new Chart($('#chSim'),{type:'line',data:{labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{labels:{color:'#8a95b3',boxWidth:12}},tooltip:{callbacks:{title:i=>'Mês '+i[0].label,label:c=>c.dataset.label+': '+brl(c.parsed.y)}}},
+    scales:{x:{ticks:{color:'#5d6886',maxTicksLimit:10},grid:{color:'rgba(36,48,79,.4)'},title:{display:true,text:'mês',color:'#5d6886'}},
+            y:{ticks:{color:'#5d6886',callback:v=>'R$ '+(v/1000).toLocaleString('pt-BR')+'k'},grid:{color:'rgba(36,48,79,.4)'}}}}});
+}
+
+function renderCotas(){
+  const imo=D.cotas.filter(c=>D.grupos[c.grupo]?.tipo==='Imóvel'), auto=D.cotas.filter(c=>D.grupos[c.grupo]?.tipo==='Auto');
+  $('#kCotas').innerHTML=[
+    ['Cotas imóvel',imo.length,brl(imo.reduce((s,c)=>s+c.carta,0))],
+    ['Cotas auto',auto.length,brl(auto.reduce((s,c)=>s+c.carta,0))],
+    ['Grupos',Object.keys(D.grupos).length,Object.keys(D.grupos).join(' · ')],
+    ['Contempladas',D.cotas.filter(isContemplada).length,'de '+D.cotas.length+' cotas'],
+  ].map(([a,b,c])=>`<div class="card kpi"><small>${a}</small><b class="num">${b}</b><span>${c}</span></div>`).join('');
+  $('#tCotas').innerHTML=`<thead><tr><th>Membro</th><th>Tipo</th><th>Tabela</th><th>Grupo</th><th>Cota</th><th class="r">Carta</th><th class="r">Taxa</th><th>Sorteio</th><th>Assembleia</th><th>Vencimento</th><th>Status</th></tr></thead><tbody>`+
+    D.cotas.map(c=>{const g=D.grupos[c.grupo]||{}; const ok=isContemplada(c);
+      return `<tr><td><b>${esc(c.membro)}</b></td><td>${tipoTag(c.grupo)}</td><td>${g.tabela||''}</td><td class="num">${c.grupo}</td><td class="num">${c.cota}</td>
+      <td class="r num">${brl(c.carta)}</td><td class="r num">${c.taxa}%</td><td>dia ${g.sorteio}</td><td>dia ${g.assembleia}</td><td>dia ${g.vencimento}</td>
+      <td><span class="tag ${ok?'t-ok':''}">${ok?'Contemplada':'Ativa'}</span></td></tr>`}).join('')+'</tbody>';
+}
+
+function renderLances(){
+  const L=D.lances;
+  const val=L.filter(l=>l.valor).reduce((s,l)=>s+l.valor,0);
+  $('#kLances').innerHTML=[
+    ['Lances ofertados',L.length,[...new Set(L.map(l=>l.mes))].length+' meses'],
+    ['Aguardando',L.filter(l=>l.resultado==='aguardando').length,'próximas assembleias'],
+    ['Contemplados',L.filter(l=>l.resultado==='contemplada').length,'via lance'],
+    ['Volume ofertado',brl(val),'soma dos lances com valor'],
+  ].map(([a,b,c])=>`<div class="card kpi"><small>${a}</small><b class="num">${b}</b><span>${c}</span></div>`).join('');
+  const fm=$('#fMembro'), fmes=$('#fMes');
+  if(fm.options.length===1){
+    D.membros.forEach(m=>fm.add(new Option(m,m)));
+    [...new Set(L.map(l=>l.mes))].sort().reverse().forEach(m=>fmes.add(new Option(fmtMes(m),m)));
+    fm.onchange=fmes.onchange=renderLances;
+  }
+  const ls=L.filter(l=>(!fm.value||membroDe(l)===fm.value)&&(!fmes.value||l.mes===fmes.value))
+            .sort((a,b)=>b.assembleia.localeCompare(a.assembleia)||a.grupo.localeCompare(b.grupo));
+  $('#tLances').innerHTML=tabelaLances(ls);
+  const A=D.assembleias||[];
+  $('#tAss').innerHTML=A.length?`<thead><tr><th>Data</th><th>Grupo</th><th>Nº</th><th class="r">Contemplados</th><th>Lance vencedor</th><th>Obs</th></tr></thead><tbody>`+
+    A.sort((a,b)=>b.data.localeCompare(a.data)).map(a=>`<tr><td class="num">${fmtData(a.data)}</td><td>${a.grupo}</td><td>${a.numero??''}</td><td class="r num">${a.contemplados??''}</td><td>${esc(a.lanceVencedor??'')}</td><td>${esc(a.obs??'')}</td></tr>`).join('')+'</tbody>'
+    :'<tr><td class="empty">Os resultados de cada assembleia (contemplados, lance vencedor) entram aqui conforme forem chegando.</td></tr>';
+  $('#notas').innerHTML=(D.notas||[]).slice().reverse().map(n=>`<div class="kv" style="display:block"><span style="font-size:12px">${fmtData(n.data)}</span><div style="margin-top:4px;font-size:14px;line-height:1.5">${esc(n.texto)}</div></div>`).join('')||'<div class="empty">Sem notas.</div>';
+}
+
+$('#nav').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+b.dataset.v));
+  history.replaceState(null,'','#'+b.dataset.v);
+  if(b.dataset.v==='estrategia'&&chart) chart.resize();
+});
+const h=location.hash.slice(1); if(h) document.querySelector(`#nav button[data-v="${h}"]`)?.click();
+load();
+</script>
+</body>
+</html>
