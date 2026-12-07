@@ -1,0 +1,53 @@
+{
+  "updatedAt": "2026-12-07",
+  "plano": {
+    "nome": "Terapia Group",
+    "administradora": "Embracon",
+    "produto": "Consórcio Imóvel — Select Estendido (PSE)",
+    "carta": 120000,
+    "prazo": 240,
+    "redutor": "Mais por menos 50% (meia parcela até a contemplação)",
+    "taxaAdm": 20, "taxaAdesao": 2, "fundoReserva": 2,
+    "taxaMes": 0.09, "taxaAno": 1.10,
+    "primeiraParcela": 2755, "primeiraParcelaX": 3,
+    "parcelaPre": 355,
+    "lanceEmbutidoPct": 25, "lanceProprioPct": 25,
+    "contemplacaoMes": 30,
+    "parcelaPos": 372, "prazoPos": 204,
+    "abatimento": "Reduzir a parcela",
+    "reajuste": "INCC no aniversário da cota"
+  },
+  "membros": ["Gustavo", "Thiago", "Raphael", "Fernando"],
+  "grupos": {
+    "7255": {"tipo": "Imóvel", "tabela": "PSE", "sorteio": 13, "assembleia": 15, "vencimento": 10},
+    "7261": {"tipo": "Imóvel", "tabela": "PSE", "sorteio": 16, "assembleia": 18, "vencimento": 16},
+    "7259": {"tipo": "Imóvel", "tabela": "PSE", "sorteio": 16, "assembleia": 18, "vencimento": 16},
+    "9957": {"tipo": "Auto", "tabela": "ASE", "sorteio": 13, "assembleia": 15, "vencimento": 10},
+    "9954": {"tipo": "Auto", "tabela": "ASE", "sorteio": 13, "assembleia": 15, "vencimento": 10}
+  },
+  "cotas": [
+    {"membro": "Gustavo",  "grupo": "7255", "cota": "4381", "carta": 120000, "taxa": 22, "status": "ativa"},
+    {"membro": "Gustavo",  "grupo": "7255", "cota": "3774", "carta": 120000, "taxa": 22, "status": "ativa"},
+    {"membro": "Gustavo",  "grupo": "7255", "cota": "4586", "carta": 120000, "taxa": 22, "status": "ativa"},
+    {"membro": "Thiago",   "grupo": "7261", "cota": "3170", "carta": 120000, "taxa": 22, "status": "ativa"},
+    {"membro": "Fernando", "grupo": "7261", "cota": "4135", "carta": 120000, "taxa": 22, "status": "ativa"},
+    {"membro": "Raphael",  "grupo": "7259", "cota": "3813", "carta": 120000, "taxa": 22, "status": "ativa"},
+    {"membro": "Gustavo",  "grupo": "9957", "cota": "458",  "carta": 140000, "taxa": 15, "status": "ativa"},
+    {"membro": "Thiago",   "grupo": "9954", "cota": "1405", "carta": 140000, "taxa": 15, "status": "ativa"}
+  ],
+  "lances": [
+    {"mes": "2026-09", "grupo": "7255", "cota": "4586", "assembleia": "2026-09-15", "numero": 33, "modalidade": "Fixo 50%", "valor": 60000, "embutido": 30000, "proprio": 30000, "protocolo": "48191452", "resultado": "nao", "obs": ""},
+    {"mes": "2026-12", "grupo": "7255", "cota": "4381", "assembleia": "2026-12-15", "modalidade": "Fixo 50%", "valor": 60000, "embutido": 30000, "proprio": 30000, "resultado": "aguardando", "obs": ""},
+    {"mes": "2026-12", "grupo": "7255", "cota": "3774", "assembleia": "2026-12-15", "modalidade": "Fixo 50%", "valor": 60000, "embutido": 30000, "proprio": 30000, "resultado": "aguardando", "obs": ""},
+    {"mes": "2026-12", "grupo": "7255", "cota": "4586", "assembleia": "2026-12-15", "modalidade": "Fixo 50%", "valor": 60000, "embutido": 30000, "proprio": 30000, "resultado": "aguardando", "obs": ""},
+    {"mes": "2026-12", "grupo": "9957", "cota": "458",  "assembleia": "2026-12-15", "modalidade": "Ofertado", "valor": null, "embutido": null, "proprio": null, "resultado": "aguardando", "obs": ""},
+    {"mes": "2026-12", "grupo": "9954", "cota": "1405", "assembleia": "2026-12-15", "modalidade": "Ofertado", "valor": null, "embutido": null, "proprio": null, "resultado": "aguardando", "obs": ""},
+    {"mes": "2026-12", "grupo": "7261", "cota": "3170", "assembleia": "2026-12-18", "modalidade": "Fixo 50%", "valor": 60000, "embutido": 30000, "proprio": 30000, "resultado": "aguardando", "obs": ""},
+    {"mes": "2026-12", "grupo": "7261", "cota": "4135", "assembleia": "2026-12-18", "modalidade": "Fixo 50%", "valor": 60000, "embutido": 30000, "proprio": 30000, "resultado": "aguardando", "obs": ""},
+    {"mes": "2026-12", "grupo": "7259", "cota": "3813", "assembleia": "2026-12-18", "modalidade": "Fixo 50%", "valor": 60000, "embutido": 30000, "proprio": 30000, "resultado": "aguardando", "obs": ""}
+  ],
+  "assembleias": [],
+  "notas": [
+    {"data": "2026-12-07", "texto": "Página criada. Lances de dezembro ofertados em todas as cotas (controle da planilha Berk Group)."}
+  ]
+}
