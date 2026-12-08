@@ -168,7 +168,7 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
   .big{font-size:30px}
   .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
   .chip{min-width:0;padding:8px 9px}.chip b{font-size:13px}.chip small{font-size:9.5px}.chip span{font-size:11px!important}
-  #tickers{grid-template-columns:repeat(3,minmax(78vw,1fr));overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px 12px;padding:0 12px;scrollbar-width:none}
+  #tickers{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(78vw,1fr);overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px 12px;padding:0 12px;scrollbar-width:none}
   #tickers::-webkit-scrollbar{display:none}
   #tickers .card{scroll-snap-align:center}
   .tick .val{font-size:24px}
@@ -276,6 +276,7 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
         <div><label>Dólar (R$)</label><input class="num" id="f_dolar" inputmode="decimal"></div>
         <div><label>Bitcoin (US$)</label><input class="num" id="f_btcUsd" inputmode="decimal"></div>
         <div><label>Cotação IBM (US$)</label><input class="num" id="f_ibmUsd" inputmode="decimal"></div>
+        <span id="formXtra" style="display:contents"></span>
       </div>
       <div id="formAssets"></div>
       <div class="fsec">Fora do total</div>
@@ -368,7 +369,7 @@ const ASSETS = [
   {k:'itau',        l:'Itaú',               c:'rf'},
   {k:'nubank',      l:'Nubank RF + MP',     c:'rf'},
   {k:'tdIpca',      l:'TD IPCA+ (imóvel)',  c:'rf'},
-  {k:'avenue',      l:'Avenue',             c:'rv', px:'usd'},
+  {k:'avenue',      l:'Avenue',             c:'rv', px:'avenue'},
   {k:'espp',        l:'ESPP (ações IBM)',   c:'rv', px:'ibm'},
   {k:'ibmStocks',   l:'IBM Stocks',         c:'rv', px:'ibm'},
   {k:'bitcoin',     l:'Nubank Bitcoin',     c:'btc', px:'btc'},
@@ -409,11 +410,16 @@ const fmtIn = v => v==null ? '' : Number(v).toLocaleString('pt-BR',{maximumFract
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(msg, err){ const t=$('#toast'); t.textContent=msg; t.className='toast show'+(err?' err':''); clearTimeout(t._h); t._h=setTimeout(()=>t.className='toast',3200); }
 const sumAssets = r => ASSETS.reduce((s,a)=>s+(r[a.k]||0),0);
+/* ações com cotação na planilha (colunas "Cotação XXX (US$)") */
+const STOCKS = () => (S.data?.acoes?.length ? S.data.acoes : [{tk:'IBM',key:'ibmUsd'}]);
+const lk = a => a.tk.toLowerCase().replace(/[^a-z0-9]/g,'');          // IBM -> ibm (chave em S.live)
+const QK = () => ['dolar','btcUsd',...STOCKS().map(a=>a.key)];        // campos de cotação da quinzena
+const XTRA = () => STOCKS().filter(a=>a.key!=='ibmUsd');                // ações além da IBM
 
 /* ================= state ================= */
 const te=new TextEncoder();
 const toB64 = buf => { const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); };
-const S = { sim:{on:false, ibm:null, usd:null, btc:null}, dirty:new Set(), data:null, withPass:true, range:3, quote:'ibmUsd', charts:{}, live:{}, editDate:null, editB:null };
+const S = { sim:{on:false}, dirty:new Set(), data:null, withPass:true, range:3, quote:'ibmUsd', charts:{}, live:{}, editDate:null, editB:null };
 const rows = () => S.data.patrimonio;
 const last = () => rows()[rows().length-1];
 
@@ -463,11 +469,11 @@ async function fetchLive(){
   } catch {} }
   // IBM (e reserva de dólar/BTC): ao vivo pelo Apps Script; se falhar, quotes.json da Action
   let q=null, srcQ='Yahoo (ao vivo)';
-  try { q = await (await fetch(API_URL+'?q=1', {cache:'no-store'})).json(); if(!q?.ibm) q=null; } catch {}
+  try { q = await (await fetch(API_URL+'?q=1', {cache:'no-store'})).json(); if(!q?.ibm && !q?.usdbrl) q=null; } catch {}
   if(!q){ try { q = await (await fetch(QUOTES_FILE+'?t='+Date.now(), {cache:'no-store'})).json(); srcQ='Yahoo (cópia do GitHub)'; } catch {} }
   if(q){
     const ts = q.ibm?.time ? q.ibm.time*1000 : Date.parse(q.updatedAt);
-    if(q.ibm) L.ibm = {v:q.ibm.price, chg:q.ibm.prevClose? q.ibm.price/q.ibm.prevClose-1 : null, src:srcQ, ts};
+    for(const a of STOCKS()){ const x=q[lk(a)]; if(x?.price) L[lk(a)] = {v:x.price, chg:x.prevClose? x.price/x.prevClose-1 : null, src:srcQ, ts:x.time? x.time*1000 : ts}; }
     if(!L.usd && q.usdbrl) L.usd = {v:q.usdbrl.price, chg:q.usdbrl.prevClose? q.usdbrl.price/q.usdbrl.prevClose-1:null, src:'Yahoo', ts:Date.parse(q.updatedAt)};
     if(!L.btc && q.btcusd) L.btc = {v:q.btcusd.price, chg:q.btcusd.prevClose? q.btcusd.price/q.btcusd.prevClose-1:null, src:'Yahoo', ts:Date.parse(q.updatedAt)};
   }
@@ -480,12 +486,18 @@ async function fetchLive(){
 
 /* repricing factors vs last registered quotes */
 const eff = k => { const l=S.live[k]; if(!l) return undefined; return S.sim.on && S.sim[k]!=null ? {...l, v:S.sim[k]} : l; };
-function factors(base){
-  const L={ibm:eff('ibm'), usd:eff('usd'), btc:eff('btc')}, f={};
-  const d0=base.dolar, d1=L.usd?.v;
-  if(d0 && d1) f.usd = d1/d0;
-  if(d0 && d1 && base.ibmUsd && L.ibm?.v) f.ibm = (L.ibm.v*d1)/(base.ibmUsd*d0);
-  if(d0 && d1 && base.btcUsd && L.btc?.v) f.btc = (L.btc.v*d1)/(base.btcUsd*d0);
+function factors(base, px){
+  // px(liveKey) -> preço atual (padrão: ao vivo/simulado). Retorna fatores por tipo de ativo.
+  px = px || (k => eff(k)?.v);
+  const f={}, d0=base.dolar, d1=px('usd');
+  if(!(d0 && d1)) return f;
+  f.usd = d1/d0;
+  if(base.ibmUsd && px('ibm')) f.ibm = (px('ibm')*d1)/(base.ibmUsd*d0);
+  if(base.btcUsd && px('btc')) f.btc = (px('btc')*d1)/(base.btcUsd*d0);
+  // Avenue = Σ quantidade × cotação × dólar (quantidades lidas da fórmula da planilha)
+  const mix=S.data?.avenueMix; let a0=0, a1=0;
+  if(mix) for(const a of STOCKS()){ const q=mix[a.key]; if(!q || !base[a.key]) continue; a0+=q*base[a.key]; a1+=q*(px(lk(a))||base[a.key]); }
+  f.avenue = a0 ? (a1*d1)/(a0*d0) : f.usd;
   return f;
 }
 
@@ -494,7 +506,7 @@ function boot(){
   $$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
   $$('#segPass button').forEach(b=>b.onclick=()=>{ S.withPass=b.dataset.p==='1'; seg('#segPass',b); renderOverview(); });
   $('#simOn').onchange=e=>{ S.sim.on=e.target.checked; renderTickers(); renderEstimate(); };
-  $('#simReset').onclick=()=>{ S.sim.ibm=S.sim.usd=S.sim.btc=null; renderTickers(); renderEstimate(); };
+  $('#simReset').onclick=()=>{ for(const t of TK()) S.sim[t.k]=null; renderTickers(); renderEstimate(); };
   $$('#segRange button').forEach(b=>b.onclick=()=>{ S.range=+b.dataset.r; seg('#segRange',b); chartEvo(); });
   $$('#segQuote button').forEach(b=>b.onclick=()=>{ S.quote=b.dataset.q; seg('#segQuote',b); chartQuote(); });
   Chart.defaults.color='#8a95b3'; Chart.defaults.layout.padding={left:4}; Chart.defaults.font.family='Inter'; Chart.defaults.borderColor='rgba(36,48,79,.6)';
@@ -534,24 +546,40 @@ function renderEstimate(){
   const ok = Object.keys(f).length>0;
   $('.est').classList.toggle('simon', S.sim.on);
   $('.est h3 span').textContent = S.sim.on ? 'Estimativa simulada' : 'Estimativa ao vivo';
-  $('#estSub').textContent = S.sim.on ? `Cenário: IBM ${eff('ibm')?fUSD.format(eff('ibm').v):'—'} (${sp('ibm')}), dólar ${eff('usd')?'R$ '+eff('usd').v.toFixed(2).replace('.',','):'—'} (${sp('usd')}), Bitcoin ${eff('btc')?fUSD0.format(eff('btc').v):'—'} (${sp('btc')}).` : 'IBM, ESPP, Bitcoin e Avenue reprecificados com as cotações de agora.';
+  const mud = TK().filter(t=>S.sim[t.k]!=null && eff(t.k));
+  $('#estSub').textContent = S.sim.on ? (mud.length ? 'Cenário: '+mud.map(t=>`${t.nm} ${t.fmt(eff(t.k).v)} (${sp(t.k)})`).join(', ')+'.' : 'Cenário: cotações atuais (mexa nas barras).')
+    : 'IBM, ESPP, Bitcoin e Avenue ('+STOCKS().map(a=>a.tk).join(', ')+') reprecificados com as cotações de agora.';
   $('#estVal').textContent = ok ? brl(tot) : '—';
   const d = tot-val(L);
   $('#estBadge').className='badge '+(ok?cls(d):''); $('#estBadge').textContent = ok ? sgn(d)+' vs. '+dBR(L.data) : 'aguardando cotações';
   $('#estLegend').innerHTML = lines.map(([l,dv])=>`<div><i style="background:${dv>=0?'var(--acc)':'var(--neg)'}"></i><span>${l}</span><b class="num ${cls(dv)}">${sgn(dv)}</b></div>`).join('');
 }
-const TK=[
-  {k:'ibm', lab:'Ações IBM (US$)', base:'ibmUsd', fmt:v=>fUSD.format(v), min:100,   max:500,    step:1,    marks:[100,200,300,400,500], short:v=>'$'+v},
-  {k:'usd', lab:'Dólar (R$)',      base:'dolar',  fmt:v=>'R$ '+v.toFixed(4).replace('.',','), min:4, max:8, step:0.01, marks:[4,5,6,7,8], short:v=>'R$'+v},
-  {k:'btc', lab:'Bitcoin (US$)',   base:'btcUsd', fmt:v=>fUSD0.format(v), min:20000, max:200000, step:500, marks:[20000,65000,110000,155000,200000], short:v=>'$'+(v/1000)+'k'},
-];
+const RANGES = {   // faixas do simulador por ação (US$)
+  nvda:{min:50, max:300, step:1, marks:[50,100,150,200,250,300]},
+  vt:{min:80, max:220, step:1, marks:[80,115,150,185,220]},
+  tflo:{min:48, max:53, step:0.01, marks:[48,49,50,51,52,53]},
+};
+function TK(){
+  const out=[
+    {k:'ibm', nm:'IBM', lab:'Ações IBM (US$)', base:'ibmUsd', fmt:v=>fUSD.format(v), min:100,   max:500,    step:1,    marks:[100,200,300,400,500], short:v=>'$'+v},
+    {k:'usd', nm:'dólar', lab:'Dólar (R$)',    base:'dolar',  fmt:v=>'R$ '+v.toFixed(4).replace('.',','), min:4, max:8, step:0.01, marks:[4,5,6,7,8], short:v=>'R$'+v},
+    {k:'btc', nm:'Bitcoin', lab:'Bitcoin (US$)', base:'btcUsd', fmt:v=>fUSD0.format(v), min:20000, max:200000, step:500, marks:[20000,65000,110000,155000,200000], short:v=>'$'+(v/1000)+'k'},
+  ];
+  for(const a of XTRA()){
+    const k=lk(a), b=last()?.[a.key]||100;
+    const r=RANGES[k] || (()=>{ const mn=Math.max(1,Math.floor(b*0.4)), mx=Math.ceil(b*2); return {min:mn,max:mx,step:mx>200?1:0.01,marks:[mn,Math.round((mn+mx)/2),mx]}; })();
+    out.push({k, nm:a.tk, lab:`${a.tk} (US$)`, base:a.key, fmt:v=>fUSD.format(v), ...r, short:v=>'$'+v});
+  }
+  return out;
+}
 const simPct = k => { const l=S.live[k]; return l && S.sim[k]!=null ? S.sim[k]/l.v-1 : 0; };
 const sp = k => { const p=simPct(k); return Math.abs(p)<0.0005 ? '0%' : (p>0?'+':'−')+(Math.abs(p)*100).toFixed(1).replace('.',',')+'%'; };
 function renderTickers(){
   if(!S.data) return;
-  const box=$('#tickers');
-  if(!box.children.length){
-    box.innerHTML = TK.map(t=>`<div class="card tick" id="tk_${t.k}">
+  const box=$('#tickers'), TKS=TK(), sig=TKS.map(t=>t.k).join();
+  if(box.dataset.sig!==sig){
+    box.dataset.sig=sig;
+    box.innerHTML = TKS.map(t=>`<div class="card tick" id="tk_${t.k}">
       <div class="lab"><span>${t.lab}</span><span class="badge" data-f="chg"></span></div>
       <div class="val num" data-f="val">—</div>
       <div class="meta" data-f="meta"></div>
@@ -561,7 +589,7 @@ function renderTickers(){
         <div class="ticks">${t.marks.map(m=>`<button type="button" data-set="${m}">${t.short(m)}</button>`).join('')}</div>
         <div class="ticks" style="justify-content:center;margin-top:4px"><button type="button" data-set="live">↺ voltar ao valor atual</button></div>
       </div></div>`).join('');
-    TK.forEach(t=>{
+    TKS.forEach(t=>{
       const c=$('#tk_'+t.k), r=c.querySelector('input[type=range]');
       r.addEventListener('input',()=>{ S.sim[t.k]=+r.value; renderTickers(); renderEstimate(); });
       c.querySelectorAll('[data-set]').forEach(btn=>btn.onclick=()=>{ S.sim[t.k]= btn.dataset.set==='live' ? null : +btn.dataset.set; renderTickers(); renderEstimate(); });
@@ -570,7 +598,7 @@ function renderTickers(){
   const L=last(), on=S.sim.on;
   box.classList.toggle('simon', on);
   const when = l => l?.ts ? ' · '+new Date(l.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
-  for(const t of TK){
+  for(const t of TKS){
     const c=$('#tk_'+t.k), q=f=>c.querySelector(`[data-f="${f}"]`);
     const live=S.live[t.k], e=eff(t.k), base=L[t.base], vs = e&&base ? e.v/base-1 : null;
     q('val').textContent = e ? t.fmt(e.v) : '—';
@@ -587,8 +615,8 @@ function renderTickers(){
     if(+r.value!==rv) r.value=rv;
   }
   $('#simbar').classList.toggle('on', on);
-  $('#simReset').classList.toggle('hidden', !on || (S.sim.ibm==null&&S.sim.usd==null&&S.sim.btc==null));
-  $('#simNote').textContent = on ? 'Arraste as barras: a estimativa acima muda na hora. Nada é salvo.' : 'Ligue para testar cenários de IBM, dólar e Bitcoin na estimativa.';
+  $('#simReset').classList.toggle('hidden', !on || TKS.every(t=>S.sim[t.k]==null));
+  $('#simNote').textContent = on ? 'Arraste as barras: a estimativa acima muda na hora. Nada é salvo.' : 'Ligue para testar cenários de ações, dólar e Bitcoin na estimativa.';
 }
 
 /* charts */
@@ -636,8 +664,13 @@ function chartStack(){
 }
 function chartQuote(){
   const k=S.quote, R=rows().filter(r=>r[k]!=null);
-  const col={ibmUsd:'#22d3ee',dolar:'#34d399',btcUsd:'#fb923c'}[k];
-  const fmt={ibmUsd:v=>fUSD.format(v),dolar:v=>'R$ '+v.toFixed(2).replace('.',','),btcUsd:v=>fUSD0.format(v)}[k];
+  if(!$('#segQuote').dataset.sig || $('#segQuote').dataset.sig!==XTRA().map(a=>a.key).join()){
+    const sq=$('#segQuote'); sq.dataset.sig=XTRA().map(a=>a.key).join();
+    sq.innerHTML=[['ibmUsd','IBM'],['dolar','Dólar'],['btcUsd','Bitcoin'],...XTRA().map(a=>[a.key,a.tk])].map(([q,l])=>`<button data-q="${q}" class="${q===k?'on':''}">${l}</button>`).join('');
+    $$('#segQuote button').forEach(b=>b.onclick=()=>{ S.quote=b.dataset.q; seg('#segQuote',b); chartQuote(); });
+  }
+  const col={ibmUsd:'#22d3ee',dolar:'#34d399',btcUsd:'#fb923c'}[k] || '#a78bfa';
+  const fmt={dolar:v=>'R$ '+v.toFixed(2).replace('.',','),btcUsd:v=>fUSD0.format(v)}[k] || (v=>fUSD.format(v));
   const ctx=$('#cQuote').getContext('2d');
   mk('cQuote',{type:'line',data:{labels:R.map(r=>dBR(r.data)),datasets:[{data:R.map(r=>r[k]),borderColor:col,backgroundColor:grad(ctx,col),fill:true,tension:.3,pointRadius:2,borderWidth:2}]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmt(c.raw)}}},
@@ -646,6 +679,8 @@ function chartQuote(){
 
 /* ================= form ================= */
 function buildFormAssets(){
+  $('#formXtra').innerHTML = XTRA().map(a=>`<div><label>Cotação ${a.tk} (US$)</label><input class="num" id="f_${a.key}" inputmode="decimal"></div>`).join('');
+  $('#formXtra').dataset.sig = XTRA().map(a=>a.key).join();
   const groups={};
   for(const a of ASSETS) (groups[a.c]??=[]).push(a);
   $('#formAssets').innerHTML = Object.entries(groups).map(([c,as])=>`<div class="fsec">${CATS[c].l}</div><div class="fgrid">${
@@ -659,25 +694,26 @@ function fillForm(r, date){
   S.dirty=new Set();
   $('#f_data').value=date;
   for(const a of ASSETS) $('#f_'+a.k).value=fmtIn(r[a.k]);
-  for(const k of ['dolar','btcUsd','ibmUsd','deborah']) $('#f_'+k).value=fmtIn(r[k]);
+  for(const k of [...QK(),'deborah']) $('#f_'+k).value=fmtIn(r[k]);
   $('#f_obs').value = S.editDate ? (r.obs||'') : '';
   updTotals();
 }
 function resetForm(){
-  if(!$('#formAssets').children.length) buildFormAssets();
+  if(!$('#formAssets').children.length || $('#formXtra').dataset.sig!==XTRA().map(a=>a.key).join()) buildFormAssets();
   S.editDate=null; $('#formTitle').textContent='Nova quinzena';
   const L=last(); fillForm(L, nextDate(L.data));
   S.formTouched=false; setFormQuotes();
 }
 function setFormQuotes(){
-  const X=S.live; if(X.usd) $('#f_dolar').value=fmtIn(+X.usd.v.toFixed(2)); if(X.btc) $('#f_btcUsd').value=fmtIn(Math.round(X.btc.v)); if(X.ibm) $('#f_ibmUsd').value=fmtIn(+X.ibm.v.toFixed(2));
-  if(!S.editDate){ if(X.usd) S.dirty.add('dolar'); if(X.btc) S.dirty.add('btcUsd'); if(X.ibm) S.dirty.add('ibmUsd'); }
+  const X=S.live; if(X.usd) $('#f_dolar').value=fmtIn(+X.usd.v.toFixed(2)); if(X.btc) $('#f_btcUsd').value=fmtIn(Math.round(X.btc.v));
+  for(const a of STOCKS()){ const x=X[lk(a)], el=$('#f_'+a.key); if(x && el) el.value=fmtIn(+x.v.toFixed(2)); }
+  if(!S.editDate){ if(X.usd) S.dirty.add('dolar'); if(X.btc) S.dirty.add('btcUsd'); for(const a of STOCKS()) if(X[lk(a)]) S.dirty.add(a.key); }
   updTotals();
 }
 function readForm(){
   const r={data:$('#f_data').value};
   for(const a of ASSETS){ const v=parseNum($('#f_'+a.k).value); if(v!=null) r[a.k]=v; }
-  for(const k of ['dolar','btcUsd','ibmUsd','deborah']){ const v=parseNum($('#f_'+k).value); if(v!=null) r[k]=v; }
+  for(const k of [...QK(),'deborah']){ const el=$('#f_'+k); const v=el?parseNum(el.value):null; if(v!=null) r[k]=v; }
   const o=$('#f_obs').value.trim(); if(o) r.obs=o;
   r.total=+sumAssets(r).toFixed(2); r.semPassarim=+(r.total-(r.passarim||0)).toFixed(2);
   return r;
@@ -690,11 +726,10 @@ function updTotals(){
 }
 $('#btnReprice').onclick=()=>{
   const ref=last();
-  const base={dolar:parseNum($('#f_dolar').value), ibmUsd:parseNum($('#f_ibmUsd').value), btcUsd:parseNum($('#f_btcUsd').value)};
   if(!ref.dolar){ toast('A última quinzena não tem dólar registrado.',true); return; }
-  const f={}; if(base.dolar) f.usd=base.dolar/ref.dolar;
-  if(base.dolar&&base.ibmUsd&&ref.ibmUsd) f.ibm=(base.ibmUsd*base.dolar)/(ref.ibmUsd*ref.dolar);
-  if(base.dolar&&base.btcUsd&&ref.btcUsd) f.btc=(base.btcUsd*base.dolar)/(ref.btcUsd*ref.dolar);
+  const inp = k => { const el=$('#f_'+k); return el ? parseNum(el.value) : null; };
+  const keyOf = {usd:'dolar', btc:'btcUsd'}; for(const a of STOCKS()) keyOf[lk(a)]=a.key;
+  const f=factors(ref, lk=>inp(keyOf[lk]));
   for(const a of ASSETS) if(a.px && f[a.px] && ref[a.k]) $('#f_'+a.k).value=fmtIn(+(ref[a.k]*f[a.px]).toFixed(2));
   updTotals(); toast('IBM, ESPP, Bitcoin e Avenue recalculados a partir da última quinzena. Ajuste se houve compra/venda.');
 };
@@ -703,7 +738,7 @@ $('#qForm').addEventListener('submit', async e=>{
   e.preventDefault();
   const data=$('#f_data').value; if(!data) return;
   const existe = rows().some(x=>x.data===(S.editDate||data));
-  const campos = new Set(S.dirty); if(!existe) ['dolar','btcUsd','ibmUsd'].forEach(k=>campos.add(k));
+  const campos = new Set(S.dirty); if(!existe) QK().forEach(k=>campos.add(k));
   const row={data};
   for(const k of campos){ const el=$('#f_'+k); if(!el) continue; row[k] = k==='obs' ? (el.value.trim()||null) : parseNum(el.value); }
   $('#btnSaveQ').textContent='Salvando…';
@@ -716,13 +751,13 @@ $('#qForm').addEventListener('submit', async e=>{
 function renderHistory(){
   const f=$('#hFilter').value.trim();
   const R=rows().map((r,i,a)=>({r,p:a[i-1]})).reverse().filter(({r})=>!f || dBR(r.data).includes(f) || (r.obs||'').toLowerCase().includes(f.toLowerCase()));
-  const head=`<tr><th>Data</th><th class="r">Total</th><th class="r">Var.</th><th class="r">Sem Passarim</th>${ASSETS.map(a=>`<th class="r">${a.l}</th>`).join('')}<th class="r">Deborah</th><th class="r">Dólar</th><th class="r">BTC US$</th><th class="r">IBM US$</th><th>Obs.</th><th></th></tr>`;
+  const head=`<tr><th>Data</th><th class="r">Total</th><th class="r">Var.</th><th class="r">Sem Passarim</th>${ASSETS.map(a=>`<th class="r">${a.l}</th>`).join('')}<th class="r">Deborah</th><th class="r">Dólar</th><th class="r">BTC US$</th><th class="r">IBM US$</th>${XTRA().map(a=>`<th class="r">${a.tk} US$</th>`).join('')}<th>Obs.</th><th></th></tr>`;
   const n=v=>v==null?'<span style="color:var(--dim)">—</span>':brl0(v);
   $('#hTable').innerHTML=head+R.map(({r,p})=>{ const d=p?r.total-p.total:null; return `<tr>
     <td><b>${dBR(r.data)}</b></td><td class="r num"><b>${brl0(r.total)}</b></td>
     <td class="r num ${d!=null?cls(d):''}">${d!=null?pct(d/p.total):''}</td><td class="r num">${n(r.semPassarim)}</td>
     ${ASSETS.map(a=>`<td class="r num">${n(r[a.k])}</td>`).join('')}<td class="r num">${n(r.deborah)}</td>
-    <td class="r num">${r.dolar!=null?r.dolar.toFixed(2).replace('.',','):''}</td><td class="r num">${r.btcUsd!=null?fUSD0.format(r.btcUsd):''}</td><td class="r num">${r.ibmUsd!=null?fUSD.format(r.ibmUsd):''}</td>
+    <td class="r num">${r.dolar!=null?r.dolar.toFixed(2).replace('.',','):''}</td><td class="r num">${r.btcUsd!=null?fUSD0.format(r.btcUsd):''}</td><td class="r num">${r.ibmUsd!=null?fUSD.format(r.ibmUsd):''}</td>${XTRA().map(a=>`<td class="r num">${r[a.key]!=null?fUSD.format(r[a.key]):''}</td>`).join('')}
     <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;color:var(--muted)" title="${esc(r.obs)}">${esc(r.obs)}</td>
     <td><button class="ico" data-ed="${r.data}" title="Editar">✏️</button><button class="ico" data-del="${r.data}" title="Excluir">🗑️</button></td></tr>`; }).join('');
   $$('[data-ed]').forEach(b=>b.onclick=()=>{ const r=rows().find(x=>x.data===b.dataset.ed); S.editDate=r.data; $('#formTitle').textContent='Editando '+dBR(r.data); fillForm(r,r.data); show('form'); });
@@ -789,8 +824,8 @@ function renderMeta(){ $('#metaInfo').textContent = S.data?.updatedAt ? 'Dados l
 function download(name, text, type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 $('#expJson').onclick=()=>download('financas-backup-'+new Date().toISOString().slice(0,10)+'.json', JSON.stringify(S.data,null,1), 'application/json');
 $('#expCsv').onclick=()=>{
-  const cols=['data','total','semPassarim',...ASSETS.map(a=>a.k),'deborah','dolar','btcUsd','ibmUsd','obs'];
-  const head=['Data','Patrimônio Total','Total s/ Passarim',...ASSETS.map(a=>a.l),'Deborah','Dólar','Bitcoin (US$)','Cotação IBM (US$)','Observações'];
+  const cols=['data','total','semPassarim',...ASSETS.map(a=>a.k),'deborah',...QK(),'obs'];
+  const head=['Data','Patrimônio Total','Total s/ Passarim',...ASSETS.map(a=>a.l),'Deborah','Dólar','Bitcoin (US$)',...STOCKS().map(a=>`Cotação ${a.tk} (US$)`),'Observações'];
   const q=v=>v==null?'':typeof v==='number'?String(v).replace('.',','):'"'+String(v).replace(/"/g,'""')+'"';
   download('financas-historico.csv', '﻿'+[head.join(';'),...rows().map(r=>cols.map(c=>c==='data'?dBR(r.data):q(r[c])).join(';'))].join('\n'), 'text/csv');
 };
