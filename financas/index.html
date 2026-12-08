@@ -561,8 +561,8 @@ const RANGES = {   // faixas do simulador por ação (US$)
 };
 function TK(){
   const out=[
-    {k:'ibm', nm:'IBM', lab:'Ações IBM (US$)', base:'ibmUsd', fmt:v=>fUSD.format(v), min:100,   max:500,    step:1,    marks:[100,200,300,400,500], short:v=>'$'+v},
     {k:'usd', nm:'dólar', lab:'Dólar (R$)',    base:'dolar',  fmt:v=>'R$ '+v.toFixed(4).replace('.',','), min:4, max:8, step:0.01, marks:[4,5,6,7,8], short:v=>'R$'+v},
+    {k:'ibm', nm:'IBM', lab:'Ações IBM (US$)', base:'ibmUsd', fmt:v=>fUSD.format(v), min:100,   max:500,    step:1,    marks:[100,200,300,400,500], short:v=>'$'+v},
     {k:'btc', nm:'Bitcoin', lab:'Bitcoin (US$)', base:'btcUsd', fmt:v=>fUSD0.format(v), min:20000, max:200000, step:500, marks:[20000,65000,110000,155000,200000], short:v=>'$'+(v/1000)+'k'},
   ];
   for(const a of XTRA()){
@@ -666,7 +666,7 @@ function chartQuote(){
   const k=S.quote, R=rows().filter(r=>r[k]!=null);
   if(!$('#segQuote').dataset.sig || $('#segQuote').dataset.sig!==XTRA().map(a=>a.key).join()){
     const sq=$('#segQuote'); sq.dataset.sig=XTRA().map(a=>a.key).join();
-    sq.innerHTML=[['ibmUsd','IBM'],['dolar','Dólar'],['btcUsd','Bitcoin'],...XTRA().map(a=>[a.key,a.tk])].map(([q,l])=>`<button data-q="${q}" class="${q===k?'on':''}">${l}</button>`).join('');
+    sq.innerHTML=[['dolar','Dólar'],['ibmUsd','IBM'],['btcUsd','Bitcoin'],...XTRA().map(a=>[a.key,a.tk])].map(([q,l])=>`<button data-q="${q}" class="${q===k?'on':''}">${l}</button>`).join('');
     $$('#segQuote button').forEach(b=>b.onclick=()=>{ S.quote=b.dataset.q; seg('#segQuote',b); chartQuote(); });
   }
   const col={ibmUsd:'#22d3ee',dolar:'#34d399',btcUsd:'#fb923c'}[k] || '#a78bfa';
