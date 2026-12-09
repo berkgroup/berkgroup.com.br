@@ -98,6 +98,9 @@ tr:hover td{background:rgba(255,255,255,.015)}
 .legend i{width:10px;height:10px;border-radius:3px;flex:none}
 .legend span{flex:1;color:var(--muted)}
 .bar{height:8px;background:var(--bg2);border-radius:99px;overflow:hidden}
+.apstats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.apstats small{display:block;color:var(--muted);font-size:12px;margin-bottom:3px}.apstats b{font-size:19px}
+@media(max-width:640px){.apstats{grid-template-columns:1fr 1fr}.apstats b{font-size:16px}}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .fsec{font-size:12px;font-weight:700;color:var(--acc2);text-transform:uppercase;letter-spacing:.08em;margin:22px 0 12px;display:flex;align-items:center;gap:10px}
@@ -251,6 +254,19 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
     <div class="card"><h3>Por ativo</h3><div class="ch sm"><canvas id="cAssets"></canvas></div></div>
   </div>
 
+  <div class="card mb hidden" id="apCard"><h3><span>🏠 Apartamento Passarim</span><span class="badge" id="apBadge"></span></h3>
+    <div class="apstats">
+      <div><small>Valor de mercado</small><b class="num" id="apMerc">—</b></div>
+      <div><small>Saldo devedor</small><b class="num down" id="apSaldo">—</b></div>
+      <div><small>Patrimônio no imóvel</small><b class="num up" id="apLiq">—</b></div>
+      <div><small>Reserva Passarim (Itaú)</small><b class="num" id="apRes">—</b></div>
+    </div>
+    <div class="row" style="justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:6px"><span>Quanto do apartamento já é seu</span><b class="num" id="apPct">—</b></div>
+    <div class="bar"><i id="apBar" style="width:0"></i></div>
+    <div class="meta" id="apSub" style="font-size:12px;color:var(--dim);margin-top:8px"></div>
+    <div class="ch sm" id="apChWrap" style="margin-top:14px"><canvas id="cAp"></canvas></div>
+  </div>
+
   <div class="grid g2 mb">
     <div class="card"><h3>Patrimônio no fim de cada ano</h3><div class="ch sm"><canvas id="cYear"></canvas></div></div>
     <div class="card"><h3>Composição ao longo do tempo</h3><div class="ch sm"><canvas id="cStack"></canvas></div></div>
@@ -374,7 +390,8 @@ const ASSETS = [
   {k:'ibmStocks',   l:'IBM Stocks',         c:'rv', px:'ibm'},
   {k:'bitcoin',     l:'Nubank Bitcoin',     c:'btc', px:'btc'},
   {k:'lote',        l:'Lote Ibiúna',        c:'imo'},
-  {k:'passarim',    l:'Passarim (Itaú)',    c:'imo'},
+  {k:'passarim',    l:'Reserva Passarim (Itaú)', c:'rf'},
+  {k:'passarimImovel', l:'Imóvel Passarim (líquido)', c:'imo', calc:true},
   {k:'mariah',      l:'Mariah',             c:'mariah'},
 ];
 const CATS = {
@@ -409,6 +426,7 @@ const parseNum = s => { if(s==null) return null; s=String(s).trim(); if(!s) retu
 const fmtIn = v => v==null ? '' : Number(v).toLocaleString('pt-BR',{maximumFractionDigits:2});
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(msg, err){ const t=$('#toast'); t.textContent=msg; t.className='toast show'+(err?' err':''); clearTimeout(t._h); t._h=setTimeout(()=>t.className='toast',3200); }
+const PASS = new Set(['passarim','passarimImovel']);   // saem no modo "Sem Passarim"
 const sumAssets = r => ASSETS.reduce((s,a)=>s+(r[a.k]||0),0);
 /* ações com cotação na planilha (colunas "Cotação XXX (US$)") */
 const STOCKS = () => (S.data?.acoes?.length ? S.data.acoes : [{tk:'IBM',key:'ibmUsd'}]);
@@ -531,7 +549,25 @@ function renderOverview(){
   const chip=(t,ref)=>{ if(!ref) return ''; const d=v-val(ref), p=d/val(ref); return `<div class="chip"><small>${t}</small><b class="num ${cls(d)}">${sgn(d)}</b><span class="num ${cls(d)}" style="font-size:12px">${pct(p)}</span></div>`; };
   $('#heroChips').innerHTML = chip('Última quinzena',P)+chip('No ano',yEnd)+chip('12 meses',y12);
   renderEstimate(); renderTickers();
-  chartEvo(); chartDonut(); chartAssets(); chartYear(); chartStack(); chartQuote();
+  chartEvo(); chartDonut(); chartAssets(); renderAp(); chartYear(); chartStack(); chartQuote();
+}
+function renderAp(){
+  const R=rows().filter(r=>r.passarimMercado && r.passarimSaldo!=null), L=R[R.length-1];
+  $('#apCard').classList.toggle('hidden', !L); if(!L) return;
+  const liq=L.passarimMercado-L.passarimSaldo, pq=liq/L.passarimMercado;
+  $('#apMerc').textContent=brl0(L.passarimMercado); $('#apSaldo').textContent=brl(L.passarimSaldo);
+  $('#apLiq').textContent=brl(liq); $('#apRes').textContent=brl0(last().passarim);
+  $('#apPct').textContent=(pq*100).toFixed(1).replace('.',',')+'%'; $('#apBar').style.width=Math.max(0,Math.min(100,pq*100))+'%';
+  $('#apBadge').textContent='em '+dBR(L.data);
+  const P=R[R.length-2];
+  $('#apSub').textContent = P ? `Saldo devedor ${P.passarimSaldo>=L.passarimSaldo?'caiu':'subiu'} ${brl(Math.abs(P.passarimSaldo-L.passarimSaldo))} desde ${dBR(P.data)}.` : 'Atualize o saldo devedor a cada quinzena (app do Itaú); o valor de mercado, de vez em quando.';
+  $('#apChWrap').classList.toggle('hidden', R.length<2);
+  if(R.length<2) return;
+  mk('cAp',{type:'line',data:{labels:R.map(r=>dBR(r.data)),datasets:[
+    {label:'Saldo devedor',data:R.map(r=>r.passarimSaldo),borderColor:'#f87171',tension:.3,pointRadius:2,borderWidth:2},
+    {label:'Patrimônio no imóvel',data:R.map(r=>r.passarimMercado-r.passarimSaldo),borderColor:'#34d399',tension:.3,pointRadius:2,borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`}}},
+    scales:{x:{ticks:{maxTicksLimit:MOB()?4:8,maxRotation:0},grid:{display:false}},y:yMoney}}});
 }
 function renderEstimate(){
   if(!S.data) return;
@@ -540,7 +576,7 @@ function renderEstimate(){
   for(const a of ASSETS){
     const base=L[a.k]||0; let now=base;
     if(a.px && f[a.px]){ now=base*f[a.px]; if(base) lines.push([a.l, now-base]); }
-    if(!S.withPass && a.k==='passarim') continue;
+    if(!S.withPass && PASS.has(a.k)) continue;
     tot+=now;
   }
   const ok = Object.keys(f).length>0;
@@ -635,7 +671,7 @@ function chartEvo(){
     plugins:{legend:{labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`}}},
     scales:{x:{ticks:{maxTicksLimit:MOB()?4:8,maxRotation:0},grid:{display:false}},y:yMoney}}});
 }
-function catTotals(r){ const o={}; for(const a of ASSETS){ if(!S.withPass && a.k==='passarim') continue; o[a.c]=(o[a.c]||0)+(r[a.k]||0);} return o; }
+function catTotals(r){ const o={}; for(const a of ASSETS){ if(!S.withPass && PASS.has(a.k)) continue; o[a.c]=(o[a.c]||0)+(r[a.k]||0);} return o; }
 function chartDonut(){
   const o=catTotals(last()), keys=Object.keys(CATS).filter(k=>o[k]>0), tot=keys.reduce((s,k)=>s+o[k],0);
   mk('cDonut',{type:'doughnut',data:{labels:keys.map(k=>CATS[k].l),datasets:[{data:keys.map(k=>o[k]),backgroundColor:keys.map(k=>CATS[k].col),borderColor:'#121a30',borderWidth:3,hoverOffset:6}]},
@@ -643,7 +679,7 @@ function chartDonut(){
   $('#donutLegend').innerHTML = keys.sort((a,b)=>o[b]-o[a]).map(k=>`<div><i style="background:${CATS[k].col}"></i><span>${CATS[k].l}</span><b class="num">${brl0(o[k])}</b><small class="num" style="color:var(--dim);width:48px;text-align:right">${(o[k]/tot*100).toFixed(1).replace('.',',')}%</small></div>`).join('');
 }
 function chartAssets(){
-  const L=last(); const A=ASSETS.filter(a=>(L[a.k]||0)>0 && (S.withPass||a.k!=='passarim')).sort((a,b)=>L[b.k]-L[a.k]);
+  const L=last(); const A=ASSETS.filter(a=>(L[a.k]||0)>0 && (S.withPass||!PASS.has(a.k))).sort((a,b)=>L[b.k]-L[a.k]);
   mk('cAssets',{type:'bar',data:{labels:A.map(a=>a.l),datasets:[{data:A.map(a=>L[a.k]),backgroundColor:A.map(a=>CATS[a.c].col+'cc'),borderRadius:6,barThickness:14}]},
     options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+brl0(c.raw)}}},
     scales:{x:{...yMoney,ticks:{...yMoney.ticks,maxTicksLimit:MOB()?4:8,maxRotation:0}},y:{grid:{display:false},ticks:{autoSkip:false,font:{size:MOB()?11:12}}}}}});
@@ -684,9 +720,12 @@ function buildFormAssets(){
   const groups={};
   for(const a of ASSETS) (groups[a.c]??=[]).push(a);
   $('#formAssets').innerHTML = Object.entries(groups).map(([c,as])=>`<div class="fsec">${CATS[c].l}</div><div class="fgrid">${
-    as.map(a=>`<div><label>${a.l}${a.px?' <span style="color:var(--acc2)">⚡</span>':''}</label><div class="inwrap"><input class="num fa" id="f_${a.k}" data-k="${a.k}" inputmode="decimal"><span class="delta" id="d_${a.k}"></span></div></div>`).join('')}</div>`).join('');
-  $$('#qForm input').forEach(i=>i.addEventListener('input', ()=>{ S.formTouched=true; if(i.id!=='f_data') S.dirty.add(i.id.slice(2)); updTotals(); }));
+    as.map(a=>`<div><label>${a.l}${a.px?' <span style="color:var(--acc2)">⚡</span>':''}${a.calc?' <span style="color:var(--dim)">(= mercado − saldo)</span>':''}</label><div class="inwrap"><input class="num fa" id="f_${a.k}" data-k="${a.k}" inputmode="decimal"${a.calc?' readonly tabindex="-1" style="opacity:.75"':''}><span class="delta" id="d_${a.k}"></span></div></div>`).join('')
+    + (c==='imo' ? `<div><label>Valor de mercado Passarim</label><input class="num" id="f_passarimMercado" inputmode="decimal"></div><div><label>Saldo devedor Passarim</label><input class="num" id="f_passarimSaldo" inputmode="decimal"></div>` : '')}</div>`).join('');
+  $$('#qForm input').forEach(i=>i.addEventListener('input', ()=>{ S.formTouched=true; if(i.id!=='f_data') S.dirty.add(i.id.slice(2)); calcImovel(); updTotals(); }));
 }
+function calcImovel(){ const m=parseNum($('#f_passarimMercado')?.value), sd=parseNum($('#f_passarimSaldo')?.value), el=$('#f_passarimImovel');
+  if(el) el.value = m!=null ? fmtIn(+(m-(sd||0)).toFixed(2)) : ''; }
 function nextDate(iso){ const [y,m,d]=iso.split('-').map(Number);
   if(d<=15){ const e=new Date(Date.UTC(y,m,0)); return e.toISOString().slice(0,10); }
   const n=new Date(Date.UTC(y,m,15)); return n.toISOString().slice(0,10); }
@@ -694,7 +733,8 @@ function fillForm(r, date){
   S.dirty=new Set();
   $('#f_data').value=date;
   for(const a of ASSETS) $('#f_'+a.k).value=fmtIn(r[a.k]);
-  for(const k of [...QK(),'deborah']) $('#f_'+k).value=fmtIn(r[k]);
+  for(const k of [...QK(),'deborah','passarimMercado','passarimSaldo']) $('#f_'+k).value=fmtIn(r[k]);
+  calcImovel();
   $('#f_obs').value = S.editDate ? (r.obs||'') : '';
   updTotals();
 }
@@ -713,9 +753,10 @@ function setFormQuotes(){
 function readForm(){
   const r={data:$('#f_data').value};
   for(const a of ASSETS){ const v=parseNum($('#f_'+a.k).value); if(v!=null) r[a.k]=v; }
-  for(const k of [...QK(),'deborah']){ const el=$('#f_'+k); const v=el?parseNum(el.value):null; if(v!=null) r[k]=v; }
+  for(const k of [...QK(),'deborah','passarimMercado','passarimSaldo']){ const el=$('#f_'+k); const v=el?parseNum(el.value):null; if(v!=null) r[k]=v; }
+  if(r.passarimMercado!=null) r.passarimImovel=+(r.passarimMercado-(r.passarimSaldo||0)).toFixed(2);
   const o=$('#f_obs').value.trim(); if(o) r.obs=o;
-  r.total=+sumAssets(r).toFixed(2); r.semPassarim=+(r.total-(r.passarim||0)).toFixed(2);
+  r.total=+sumAssets(r).toFixed(2); r.semPassarim=+(r.total-(r.passarim||0)-(r.passarimImovel||0)).toFixed(2);
   return r;
 }
 function updTotals(){
@@ -738,7 +779,7 @@ $('#qForm').addEventListener('submit', async e=>{
   e.preventDefault();
   const data=$('#f_data').value; if(!data) return;
   const existe = rows().some(x=>x.data===(S.editDate||data));
-  const campos = new Set(S.dirty); if(!existe) QK().forEach(k=>campos.add(k));
+  const campos = new Set(S.dirty); if(!existe) QK().forEach(k=>campos.add(k)); campos.delete('passarimImovel');   // é fórmula na planilha
   const row={data};
   for(const k of campos){ const el=$('#f_'+k); if(!el) continue; row[k] = k==='obs' ? (el.value.trim()||null) : parseNum(el.value); }
   $('#btnSaveQ').textContent='Salvando…';
@@ -824,8 +865,8 @@ function renderMeta(){ $('#metaInfo').textContent = S.data?.updatedAt ? 'Dados l
 function download(name, text, type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 $('#expJson').onclick=()=>download('financas-backup-'+new Date().toISOString().slice(0,10)+'.json', JSON.stringify(S.data,null,1), 'application/json');
 $('#expCsv').onclick=()=>{
-  const cols=['data','total','semPassarim',...ASSETS.map(a=>a.k),'deborah',...QK(),'obs'];
-  const head=['Data','Patrimônio Total','Total s/ Passarim',...ASSETS.map(a=>a.l),'Deborah','Dólar','Bitcoin (US$)',...STOCKS().map(a=>`Cotação ${a.tk} (US$)`),'Observações'];
+  const cols=['data','total','semPassarim',...ASSETS.map(a=>a.k),'passarimMercado','passarimSaldo','deborah',...QK(),'obs'];
+  const head=['Data','Patrimônio Total','Total s/ Passarim',...ASSETS.map(a=>a.l),'Valor de mercado Passarim','Saldo devedor Passarim','Deborah','Dólar','Bitcoin (US$)',...STOCKS().map(a=>`Cotação ${a.tk} (US$)`),'Observações'];
   const q=v=>v==null?'':typeof v==='number'?String(v).replace('.',','):'"'+String(v).replace(/"/g,'""')+'"';
   download('financas-historico.csv', '﻿'+[head.join(';'),...rows().map(r=>cols.map(c=>c==='data'?dBR(r.data):q(r[c])).join(';'))].join('\n'), 'text/csv');
 };
