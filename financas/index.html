@@ -203,6 +203,7 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
   <nav id="nav">
     <button data-v="overview" class="on"><i>📊</i><span>Visão geral</span></button>
     <button data-v="form"><i>➕</i><span>Nova quinzena</span></button>
+    <button data-v="imovel"><i>🏠</i><span>Imóvel</span></button>
     <button data-v="history"><i>🗂️</i><span>Histórico</span></button>
     <button data-v="boletos"><i>🧾</i><span>Boletos</span></button>
     <button data-v="config"><i>⚙️</i><span>Ajustes</span></button>
@@ -254,6 +255,15 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
     <div class="card"><h3>Por ativo</h3><div class="ch sm"><canvas id="cAssets"></canvas></div></div>
   </div>
 
+  <div class="grid g2 mb">
+    <div class="card"><h3>Patrimônio no fim de cada ano</h3><div class="ch sm"><canvas id="cYear"></canvas></div></div>
+    <div class="card"><h3>Composição ao longo do tempo</h3><div class="ch sm"><canvas id="cStack"></canvas></div></div>
+  </div>
+
+</section>
+
+<!-- IMÓVEL -->
+<section id="v-imovel" class="hidden">
   <div class="card mb hidden" id="apCard"><h3><span>🏠 Apartamento Passarim</span><span class="badge" id="apBadge"></span></h3>
     <div class="apstats">
       <div><small>Valor de mercado</small><b class="num" id="apMerc">—</b></div>
@@ -268,10 +278,37 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
   </div>
 
   <div class="grid g2 mb">
-    <div class="card"><h3>Patrimônio no fim de cada ano</h3><div class="ch sm"><canvas id="cYear"></canvas></div></div>
-    <div class="card"><h3>Composição ao longo do tempo</h3><div class="ch sm"><canvas id="cStack"></canvas></div></div>
+    <div class="card"><h3><span>🏦 Financiamento Bradesco</span><span class="badge">SAC · 11,12% a.a.</span></h3>
+      <div class="apstats" style="grid-template-columns:1fr 1fr">
+        <div><small>Valor financiado</small><b class="num" id="fiVal">—</b></div>
+        <div><small>Saldo devedor</small><b class="num down" id="fiSaldo">—</b></div>
+        <div><small>Já amortizado</small><b class="num up" id="fiPago">—</b></div>
+        <div><small>Parcelas restantes (sem FGTS)</small><b class="num" id="fiRest">—</b></div>
+      </div>
+      <div class="row" style="justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:6px"><span>Quanto do financiamento já foi pago</span><b class="num" id="fiPct">—</b></div>
+      <div class="bar"><i id="fiBar" style="width:0"></i></div>
+    </div>
+    <div class="card"><h3><span>🧾 Próxima parcela</span><span class="badge" id="pcData">—</span></h3>
+      <div class="legend" id="pcLeg"></div>
+      <div class="meta" style="font-size:12px;color:var(--dim);margin-top:8px">Estimativa pelo saldo atual: amortização fixa (SAC) + juros de 0,93% a.m. sobre o saldo + seguros (MIP, DFI) e taxa de administração.</div>
+    </div>
   </div>
-
+  <div class="card mb"><h3><span>📉 Projeção com amortização pelo FGTS</span><span class="badge" id="prBadge">—</span></h3>
+    <div class="grid g3 mb" style="gap:12px">
+      <div><label>Valor do FGTS por amortização</label><input class="num" id="prVal" inputmode="decimal"></div>
+      <div><label>A cada (meses)</label><input class="num" id="prInt" inputmode="numeric"></div>
+      <div><label>Próxima amortização (mês/ano)</label><input id="prIni" placeholder="11/2027"></div>
+    </div>
+    <div class="apstats">
+      <div><small>Quitação sem FGTS</small><b class="num" id="prSem">—</b></div>
+      <div><small>Quitação com FGTS</small><b class="num up" id="prCom">—</b></div>
+      <div><small>Juros economizados</small><b class="num up" id="prJur">—</b></div>
+      <div><small>Amortizações com FGTS</small><b class="num" id="prQt">—</b></div>
+    </div>
+    <div class="ch sm"><canvas id="cProj"></canvas></div>
+    <div class="tscroll" style="margin-top:14px"><table id="prTable"></table></div>
+    <div class="meta" style="font-size:12px;color:var(--dim);margin-top:8px">Cada amortização reduz o prazo (como a de 22/10/2026): a parcela de amortização fica fixa e as últimas prestações somem. O valor do FGTS é fixo por enquanto; ajuste quando o salário subir.</div>
+  </div>
 </section>
 
 <!-- FORM -->
@@ -527,12 +564,12 @@ function boot(){
   $$('#segRange button').forEach(b=>b.onclick=()=>{ S.range=+b.dataset.r; seg('#segRange',b); chartEvo(); });
   Chart.defaults.color='#8a95b3'; Chart.defaults.layout.padding={left:4}; Chart.defaults.font.family='Inter'; Chart.defaults.borderColor='rgba(36,48,79,.6)';
   Chart.defaults.plugins.tooltip.backgroundColor='#17213b'; Chart.defaults.plugins.tooltip.borderColor='#24304f'; Chart.defaults.plugins.tooltip.borderWidth=1; Chart.defaults.plugins.tooltip.padding=10;
-  renderOverview(); renderHistory(); resetForm(); renderBoletos(); renderConfig();
+  bindImovel(); renderOverview(); renderHistory(); resetForm(); renderBoletos(); renderConfig();
   document.fonts?.ready.then(()=>renderOverview());   // remede os rótulos depois que a fonte carrega
   fetchLive(); setInterval(fetchLive, 300000);
 }
 function seg(sel,b){ $$(sel+' button').forEach(x=>x.classList.toggle('on',x===b)); }
-function show(v){ $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $$('main>section').forEach(s=>s.classList.toggle('hidden', s.id!=='v-'+v)); window.scrollTo(0,0); }
+function show(v){ $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $$('main>section').forEach(s=>s.classList.toggle('hidden', s.id!=='v-'+v)); window.scrollTo(0,0); if(v==='imovel') renderImovel(); }
 const val = r => S.withPass ? r.total : (r.semPassarim ?? r.total);
 
 function findAtOrBefore(iso){ let f=null; for(const r of rows()) if(r.data<=iso) f=r; return f; }
@@ -547,9 +584,59 @@ function renderOverview(){
   const chip=(t,ref)=>{ if(!ref) return ''; const d=v-val(ref), p=d/val(ref); return `<div class="chip"><small>${t}</small><b class="num ${cls(d)}">${sgn(d)}</b><span class="num ${cls(d)}" style="font-size:12px">${pct(p)}</span></div>`; };
   $('#heroChips').innerHTML = chip('Última quinzena',P)+chip('No ano',yEnd)+chip('12 meses',y12);
   renderEstimate(); renderTickers();
-  chartEvo(); chartDonut(); chartAssets(); renderAp(); chartYear(); chartStack();
+  chartEvo(); chartDonut(); chartAssets(); chartYear(); chartStack(); if(!$('#v-imovel').classList.contains('hidden')) renderImovel();
 }
 const AP_INI='2026-09-15';   // compra do Passarim (financiamento Bradesco)
+const FIN = { valor:1201050, amort:2866.28, juros:0.0092667, mip:0.00015313, dfi:73.17, tsa:25, dia:3 };   // contrato 9306376
+const PR_KEY='fin_fgts_v1';
+function prCfg(){ let c=null; try{ c=JSON.parse(localStorage.getItem(PR_KEY)); }catch(e){}
+  return Object.assign({valor:86400, intervalo:24, ini:'2027-11'}, c||{}); }
+function prSave(c){ try{ localStorage.setItem(PR_KEY, JSON.stringify(c)); }catch(e){} }
+const mesBR = d => d.toLocaleDateString('pt-BR',{month:'short',year:'numeric'}).replace('. de ','/').replace(' de ','/');
+function simula(saldo, d0, cfg){   // d0 = vencimento da próxima parcela
+  const pts=[], ev=[]; let d=new Date(d0), juros=0, n=0, s=saldo;
+  const [fy,fm]=cfg?cfg.ini.split('-').map(Number):[0,0];
+  while(s>0.01 && n<600){
+    juros+=s*FIN.juros; s-=Math.min(FIN.amort,s); n++;
+    if(cfg && cfg.valor>0){ const k=(d.getFullYear()-fy)*12+(d.getMonth()+1-fm); if(k>=0 && k%cfg.intervalo===0 && s>0.01){ const v=Math.min(cfg.valor,s); s-=v; ev.push({d:new Date(d), v, s}); } }
+    if(d.getMonth()===0 || s<=0.01) pts.push({d:new Date(d), s:Math.max(0,s)});
+    d.setMonth(d.getMonth()+1);
+  }
+  d.setMonth(d.getMonth()-1); return {fim:d, juros, n, pts, ev};
+}
+function renderImovel(){
+  renderAp();
+  const R=rows().filter(r=>r.data>=AP_INI && r.passarimSaldo!=null), L=R[R.length-1]; if(!L) return;
+  const saldo=L.passarimSaldo, pago=FIN.valor-saldo;
+  $('#fiVal').textContent=brl0(FIN.valor); $('#fiSaldo').textContent=brl(saldo); $('#fiPago').textContent=brl(pago);
+  $('#fiPct').textContent=(pago/FIN.valor*100).toFixed(1).replace('.',',')+'%'; $('#fiBar').style.width=Math.max(0,Math.min(100,pago/FIN.valor*100))+'%';
+  // próximo vencimento depois da última quinzena
+  const ld=new Date(L.data+'T12:00:00'); const nx=new Date(ld.getFullYear(), ld.getMonth()+(ld.getDate()>=FIN.dia?1:0), FIN.dia, 12);
+  const jur=saldo*FIN.juros, mip=saldo*FIN.mip, tot=FIN.amort+jur+mip+FIN.dfi+FIN.tsa;
+  $('#pcData').textContent='vence '+nx.toLocaleDateString('pt-BR');
+  $('#pcLeg').innerHTML=[['Amortização',FIN.amort,'var(--acc)'],['Juros',jur,'var(--neg)'],['Seguro MIP',mip,'var(--warn)'],['Seguro DFI',FIN.dfi,'var(--warn)'],['Taxa de administração',FIN.tsa,'var(--dim)']]
+    .map(([l,v,c])=>`<div><i style="background:${c}"></i><span>${l} <span style="color:var(--dim)">${(v/tot*100).toFixed(1).replace('.',',')}%</span></span><b class="num">${brl(v)}</b></div>`).join('')
+    + `<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:4px"><i style="background:transparent"></i><span><b>Total</b></span><b class="num">${brl(tot)}</b></div>`;
+  const cfg=prCfg();
+  if(document.activeElement?.id?.slice(0,2)!=='pr'){ $('#prVal').value=fmtIn(cfg.valor); $('#prInt').value=cfg.intervalo; const [y,m]=cfg.ini.split('-'); $('#prIni').value=m+'/'+y; }
+  const sem=simula(saldo,nx,null), com=simula(saldo,nx,cfg);
+  $('#fiRest').textContent=sem.n+' (até '+mesBR(sem.fim)+')';
+  $('#prSem').textContent=mesBR(sem.fim); $('#prCom').textContent=mesBR(com.fim);
+  $('#prJur').textContent=brl0(sem.juros-com.juros); $('#prQt').textContent=com.ev.length+'× · '+brl0(com.ev.reduce((a,e)=>a+e.v,0));
+  const anos=(sem.n-com.n)/12; $('#prBadge').textContent= com.ev.length ? `quita ${anos.toFixed(1).replace('.',',')} anos antes` : 'sem amortizações';
+  const lab=sem.pts.map(p=>p.d.getFullYear()), mapC=new Map(com.pts.map(p=>[p.d.getFullYear(),p.s]));
+  mk('cProj',{type:'line',data:{labels:lab,datasets:[
+    {label:'Saldo sem FGTS',data:sem.pts.map(p=>p.s),borderColor:'#f87171',borderDash:[5,4],tension:.2,pointRadius:0,borderWidth:2},
+    {label:'Saldo com FGTS',data:lab.map(y=>mapC.has(y)?mapC.get(y):(y>com.fim.getFullYear()?0:null)),borderColor:'#34d399',tension:.2,pointRadius:0,borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`}}},
+    scales:{x:{ticks:{maxTicksLimit:MOB()?5:10,maxRotation:0},grid:{display:false}},y:yMoney}}});
+  $('#prTable').innerHTML='<tr><th>Mês</th><th class="r">FGTS</th><th class="r">Saldo depois</th></tr>'+com.ev.map(e=>`<tr><td>${mesBR(e.d)}</td><td class="r num">${brl0(e.v)}</td><td class="r num">${brl0(e.s)}</td></tr>`).join('');
+}
+function bindImovel(){
+  const upd=()=>{ const c=prCfg(); const v=parseNum($('#prVal').value), it=parseInt($('#prInt').value,10), m=($('#prIni').value||'').match(/^(\d{1,2})\/(\d{4})$/);
+    if(v!=null&&v>=0) c.valor=v; if(it>0) c.intervalo=it; if(m) c.ini=m[2]+'-'+m[1].padStart(2,'0'); prSave(c); renderImovel(); };
+  ['#prVal','#prInt','#prIni'].forEach(id=>$(id).addEventListener('change',upd));
+}
 function renderAp(){
   const R=rows().filter(r=>r.data>=AP_INI && r.passarimMercado && r.passarimSaldo!=null), L=R[R.length-1];
   $('#apCard').classList.toggle('hidden', !L); if(!L) return;
