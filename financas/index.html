@@ -217,7 +217,7 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
   <div class="grid g-hero mb">
     <div class="card hero">
       <h3><span>Patrimônio total</span>
-        <div class="seg" id="segPass"><button data-p="1" class="on">Com Passarim</button><button data-p="0">Sem</button></div></h3>
+        <div class="seg" id="segPass"><button data-p="1" class="on">Com Imóvel</button><button data-p="0">Sem</button></div></h3>
       <div class="big num" id="heroVal">—</div>
       <div class="sub" id="heroSub">—</div>
       <div class="chips" id="heroChips"></div>
@@ -302,7 +302,7 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
       </div>
       <div class="totbar">
         <div><small style="color:var(--muted);font-size:12px">Total</small><div class="t num" id="fTotal">—</div></div>
-        <div><small style="color:var(--muted);font-size:12px">Sem Passarim</small><div class="num" style="font-weight:700" id="fSem">—</div></div>
+        <div><small style="color:var(--muted);font-size:12px">Sem Imóvel</small><div class="num" style="font-weight:700" id="fSem">—</div></div>
         <div><small style="color:var(--muted);font-size:12px">vs. última</small><div class="num" style="font-weight:700" id="fVar">—</div></div>
         <div class="sp"></div>
         <button type="button" class="btn btn-g" id="btnCancelEdit">Limpar</button>
@@ -426,7 +426,7 @@ const parseNum = s => { if(s==null) return null; s=String(s).trim(); if(!s) retu
 const fmtIn = v => v==null ? '' : Number(v).toLocaleString('pt-BR',{maximumFractionDigits:2});
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(msg, err){ const t=$('#toast'); t.textContent=msg; t.className='toast show'+(err?' err':''); clearTimeout(t._h); t._h=setTimeout(()=>t.className='toast',3200); }
-const PASS = new Set(['passarim','passarimImovel']);   // saem no modo "Sem Passarim"
+const PASS = new Set(['passarim','passarimImovel']);   // saem no modo "Sem Imóvel"
 const sumAssets = r => ASSETS.reduce((s,a)=>s+(r[a.k]||0),0);
 /* ações com cotação na planilha (colunas "Cotação XXX (US$)") */
 const STOCKS = () => (S.data?.acoes?.length ? S.data.acoes : [{tk:'IBM',key:'ibmUsd'}]);
@@ -666,7 +666,7 @@ function chartEvo(){
   const ctx=$('#cEvo').getContext('2d');
   mk('cEvo',{type:'line',data:{labels:R.map(r=>dBR(r.data)),datasets:[
     {label:'Total',data:R.map(r=>r.total),borderColor:'#34d399',backgroundColor:grad(ctx,'#34d399'),fill:true,tension:.3,pointRadius:0,borderWidth:2.2},
-    {label:'Sem Passarim',data:R.map(r=>r.semPassarim??r.total),borderColor:'#22d3ee',borderDash:[5,4],fill:false,tension:.3,pointRadius:0,borderWidth:1.6},
+    {label:'Sem Imóvel',data:R.map(r=>r.semPassarim??r.total),borderColor:'#22d3ee',borderDash:[5,4],fill:false,tension:.3,pointRadius:0,borderWidth:1.6},
   ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
     plugins:{legend:{labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`}}},
     scales:{x:{ticks:{maxTicksLimit:MOB()?4:8,maxRotation:0},grid:{display:false}},y:yMoney}}});
@@ -792,7 +792,7 @@ $('#qForm').addEventListener('submit', async e=>{
 function renderHistory(){
   const f=$('#hFilter').value.trim();
   const R=rows().map((r,i,a)=>({r,p:a[i-1]})).reverse().filter(({r})=>!f || dBR(r.data).includes(f) || (r.obs||'').toLowerCase().includes(f.toLowerCase()));
-  const head=`<tr><th>Data</th><th class="r">Total</th><th class="r">Var.</th><th class="r">Sem Passarim</th>${ASSETS.map(a=>`<th class="r">${a.l}</th>`).join('')}<th class="r">Deborah</th><th class="r">Dólar</th><th class="r">BTC US$</th><th class="r">IBM US$</th>${XTRA().map(a=>`<th class="r">${a.tk} US$</th>`).join('')}<th>Obs.</th><th></th></tr>`;
+  const head=`<tr><th>Data</th><th class="r">Total</th><th class="r">Var.</th><th class="r">Sem Imóvel</th>${ASSETS.map(a=>`<th class="r">${a.l}</th>`).join('')}<th class="r">Deborah</th><th class="r">Dólar</th><th class="r">BTC US$</th><th class="r">IBM US$</th>${XTRA().map(a=>`<th class="r">${a.tk} US$</th>`).join('')}<th>Obs.</th><th></th></tr>`;
   const n=v=>v==null?'<span style="color:var(--dim)">—</span>':brl0(v);
   $('#hTable').innerHTML=head+R.map(({r,p})=>{ const d=p?r.total-p.total:null; return `<tr>
     <td><b>${dBR(r.data)}</b></td><td class="r num"><b>${brl0(r.total)}</b></td>
