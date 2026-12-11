@@ -202,8 +202,8 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
   <div class="logo"><i>₿</i><span>Finanças</span></div>
   <nav id="nav">
     <button data-v="overview" class="on"><i>📊</i><span>Visão geral</span></button>
-    <button data-v="form"><i>➕</i><span>Nova quinzena</span></button>
     <button data-v="imovel"><i>🏠</i><span>Imóvel</span></button>
+    <button data-v="form"><i>➕</i><span>Nova quinzena</span></button>
     <button data-v="history"><i>🗂️</i><span>Histórico</span></button>
     <button data-v="boletos"><i>🧾</i><span>Boletos</span></button>
     <button data-v="config"><i>⚙️</i><span>Ajustes</span></button>
@@ -256,7 +256,7 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
   </div>
 
   <div class="grid g2 mb">
-    <div class="card"><h3>Patrimônio no fim de cada ano</h3><div class="ch sm"><canvas id="cYear"></canvas></div></div>
+    <div class="card"><h3><span>Patrimônio no fim de cada ano</span><span class="badge" id="yBadge"></span></h3><div class="ch sm"><canvas id="cYear"></canvas></div></div>
     <div class="card"><h3>Composição ao longo do tempo</h3><div class="ch sm"><canvas id="cStack"></canvas></div></div>
   </div>
 
@@ -414,7 +414,7 @@ const QUOTES_FILE = 'quotes.json';
 
 const ASSETS = [
   {k:'previdencia', l:'Previdência',        c:'prev'},
-  {k:'fgts',        l:'FGTS',               c:'prev'},
+  {k:'fgts',        l:'FGTS',               c:'fgts'},
   {k:'itau',        l:'Itaú',               c:'rf'},
   {k:'nubank',      l:'Nubank RF + MP',     c:'rf'},
   {k:'tdIpca',      l:'TD IPCA+ (imóvel)',  c:'rf'},
@@ -428,7 +428,8 @@ const ASSETS = [
   {k:'mariah',      l:'Mariah',             c:'mariah'},
 ];
 const CATS = {
-  prev:{l:'Previdência e FGTS', col:'#a78bfa'},
+  prev:{l:'Previdência', col:'#a78bfa'},
+  fgts:{l:'FGTS', col:'#fbbf24'},
   rf:{l:'Renda Fixa', col:'#22d3ee'},
   rv:{l:'Ações e Exterior', col:'#34d399'},
   btc:{l:'Bitcoin', col:'#fb923c'},
@@ -771,10 +772,19 @@ function chartAssets(){
     scales:{x:{...yMoney,ticks:{...yMoney.ticks,maxTicksLimit:MOB()?4:8,maxRotation:0}},y:{grid:{display:false},ticks:{autoSkip:false,font:{size:MOB()?11:12}}}}}});
 }
 function yearEnds(){ const m={}; for(const r of rows()) m[r.data.slice(0,4)]=r; return Object.entries(m); }
+const PROJ_ATE=2030, PROJ_ANOS=4;   // projeção pela média de crescimento dos últimos 4 anos
 function chartYear(){
-  const Y=yearEnds(); const vals=Y.map(([,r])=>val(r));
-  mk('cYear',{type:'bar',data:{labels:Y.map(([y])=>y),datasets:[{data:vals,backgroundColor:vals.map((v,i)=>i&&v<vals[i-1]?'#f8717199':'#34d39999'),borderRadius:8}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const i=c.dataIndex; const p=i?vals[i]/vals[i-1]-1:null; return ` ${brl0(c.raw)}${p!=null?'  ('+pct(p)+')':''}`;}}}},
+  const Y=yearEnds(); const real=Y.map(([,r])=>val(r)); const labs=Y.map(([y])=>+y);
+  const n=real.length, b=n-1-PROJ_ANOS, g = b>=0 && real[b]>0 ? Math.pow(real[n-1]/real[b],1/PROJ_ANOS)-1 : null;
+  const proj=[]; if(g!=null) for(let y=labs[n-1]+1, v=real[n-1]; y<=PROJ_ATE; y++){ v*=1+g; proj.push([y,v]); }
+  const vals=[...real, ...proj.map(p=>p[1])], isP=i=>i>=n;
+  $('#yBadge').textContent = g!=null ? `projeção ${(g*100).toFixed(1).replace('.',',')}% a.a. até ${PROJ_ATE}` : '';
+  mk('cYear',{type:'bar',data:{labels:[...labs, ...proj.map(p=>p[0])],datasets:[{data:vals,
+      backgroundColor:vals.map((v,i)=>isP(i)?'rgba(52,211,153,.18)':(i&&v<vals[i-1]?'#f8717199':'#34d39999')),
+      borderColor:vals.map((v,i)=>isP(i)?'#34d399':'transparent'),borderWidth:vals.map((v,i)=>isP(i)?1.5:0),borderDash:[4,3],borderRadius:8}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{
+      title:c=>c[0].label+(isP(c[0].dataIndex)?' (projeção)':''),
+      label:c=>{const i=c.dataIndex; const p=i?vals[i]/vals[i-1]-1:null; return ` ${brl0(c.raw)}${p!=null?'  ('+pct(p)+')':''}`;}}}},
     scales:{x:{grid:{display:false}},y:yMoney}}});
 }
 function chartStack(){
