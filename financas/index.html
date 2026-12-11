@@ -272,10 +272,6 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
     <div class="card"><h3>Composição ao longo do tempo</h3><div class="ch sm"><canvas id="cStack"></canvas></div></div>
   </div>
 
-  <div class="card"><h3><span>Cotações registradas por quinzena</span>
-    <div class="seg" id="segQuote"><button data-q="ibmUsd" class="on">IBM</button><button data-q="dolar">Dólar</button><button data-q="btcUsd">Bitcoin</button></div></h3>
-    <div class="ch sm"><canvas id="cQuote"></canvas></div>
-  </div>
 </section>
 
 <!-- FORM -->
@@ -438,7 +434,10 @@ const XTRA = () => STOCKS().filter(a=>a.key!=='ibmUsd');                // açõ
 const te=new TextEncoder();
 const toB64 = buf => { const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); };
 const S = { sim:{on:false}, dirty:new Set(), data:null, withPass:true, range:3, quote:'ibmUsd', charts:{}, live:{}, editDate:null, editB:null };
-const rows = () => S.data.patrimonio;
+const rows = () => { const P=S.data.patrimonio;
+  for(const r of P) if(r.passarimImovel==null && r.total!=null && r.semPassarim!=null){   // líquido do imóvel = coluna R (Total − s/ imóvel − reserva)
+    const v=+(r.total-r.semPassarim-(r.passarim||0)).toFixed(2); r.passarimImovel = Math.abs(v)<0.01 ? 0 : v; }
+  return P; };
 const last = () => rows()[rows().length-1];
 
 /* ================= load ================= */
@@ -526,7 +525,6 @@ function boot(){
   $('#simOn').onchange=e=>{ S.sim.on=e.target.checked; renderTickers(); renderEstimate(); };
   $('#simReset').onclick=()=>{ for(const t of TK()) S.sim[t.k]=null; renderTickers(); renderEstimate(); };
   $$('#segRange button').forEach(b=>b.onclick=()=>{ S.range=+b.dataset.r; seg('#segRange',b); chartEvo(); });
-  $$('#segQuote button').forEach(b=>b.onclick=()=>{ S.quote=b.dataset.q; seg('#segQuote',b); chartQuote(); });
   Chart.defaults.color='#8a95b3'; Chart.defaults.layout.padding={left:4}; Chart.defaults.font.family='Inter'; Chart.defaults.borderColor='rgba(36,48,79,.6)';
   Chart.defaults.plugins.tooltip.backgroundColor='#17213b'; Chart.defaults.plugins.tooltip.borderColor='#24304f'; Chart.defaults.plugins.tooltip.borderWidth=1; Chart.defaults.plugins.tooltip.padding=10;
   renderOverview(); renderHistory(); resetForm(); renderBoletos(); renderConfig();
@@ -549,10 +547,11 @@ function renderOverview(){
   const chip=(t,ref)=>{ if(!ref) return ''; const d=v-val(ref), p=d/val(ref); return `<div class="chip"><small>${t}</small><b class="num ${cls(d)}">${sgn(d)}</b><span class="num ${cls(d)}" style="font-size:12px">${pct(p)}</span></div>`; };
   $('#heroChips').innerHTML = chip('Última quinzena',P)+chip('No ano',yEnd)+chip('12 meses',y12);
   renderEstimate(); renderTickers();
-  chartEvo(); chartDonut(); chartAssets(); renderAp(); chartYear(); chartStack(); chartQuote();
+  chartEvo(); chartDonut(); chartAssets(); renderAp(); chartYear(); chartStack();
 }
+const AP_INI='2026-09-15';   // compra do Passarim (financiamento Bradesco)
 function renderAp(){
-  const R=rows().filter(r=>r.passarimMercado && r.passarimSaldo!=null), L=R[R.length-1];
+  const R=rows().filter(r=>r.data>=AP_INI && r.passarimMercado && r.passarimSaldo!=null), L=R[R.length-1];
   $('#apCard').classList.toggle('hidden', !L); if(!L) return;
   const liq=L.passarimMercado-L.passarimSaldo, pq=liq/L.passarimMercado;
   $('#apMerc').textContent=brl0(L.passarimMercado); $('#apSaldo').textContent=brl(L.passarimSaldo);
@@ -560,7 +559,7 @@ function renderAp(){
   $('#apPct').textContent=(pq*100).toFixed(1).replace('.',',')+'%'; $('#apBar').style.width=Math.max(0,Math.min(100,pq*100))+'%';
   $('#apBadge').textContent='em '+dBR(L.data);
   const P=R[R.length-2];
-  $('#apSub').textContent = P ? `Saldo devedor ${P.passarimSaldo>=L.passarimSaldo?'caiu':'subiu'} ${brl(Math.abs(P.passarimSaldo-L.passarimSaldo))} desde ${dBR(P.data)}.` : 'Atualize o saldo devedor a cada quinzena (app do Itaú); o valor de mercado, de vez em quando.';
+  $('#apSub').textContent = P ? `Saldo devedor ${P.passarimSaldo>=L.passarimSaldo?'caiu':'subiu'} ${brl(Math.abs(P.passarimSaldo-L.passarimSaldo))} desde ${dBR(P.data)}.` : 'Atualize o saldo devedor a cada quinzena (app do Bradesco); o valor de mercado, de vez em quando.';
   $('#apChWrap').classList.toggle('hidden', R.length<2);
   if(R.length<2) return;
   mk('cAp',{type:'line',data:{labels:R.map(r=>dBR(r.data)),datasets:[
@@ -697,20 +696,6 @@ function chartStack(){
   mk('cStack',{type:'line',data:{labels:R.map(r=>dBR(r.data)),datasets:keys.map(k=>({label:CATS[k].l,data:R.map(r=>catTotals(r)[k]||0),backgroundColor:CATS[k].col+'aa',borderColor:CATS[k].col,borderWidth:1,fill:true,pointRadius:0,tension:.25}))},
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7,font:{size:11}}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`}}},
     scales:{x:{ticks:{maxTicksLimit:MOB()?4:6,maxRotation:0},grid:{display:false}},y:{...yMoney,stacked:true}}}});
-}
-function chartQuote(){
-  const k=S.quote, R=rows().filter(r=>r[k]!=null);
-  if(!$('#segQuote').dataset.sig || $('#segQuote').dataset.sig!==XTRA().map(a=>a.key).join()){
-    const sq=$('#segQuote'); sq.dataset.sig=XTRA().map(a=>a.key).join();
-    sq.innerHTML=[['dolar','Dólar'],['ibmUsd','IBM'],['btcUsd','Bitcoin'],...XTRA().map(a=>[a.key,a.tk])].map(([q,l])=>`<button data-q="${q}" class="${q===k?'on':''}">${l}</button>`).join('');
-    $$('#segQuote button').forEach(b=>b.onclick=()=>{ S.quote=b.dataset.q; seg('#segQuote',b); chartQuote(); });
-  }
-  const col={ibmUsd:'#22d3ee',dolar:'#34d399',btcUsd:'#fb923c'}[k] || '#a78bfa';
-  const fmt={dolar:v=>'R$ '+v.toFixed(2).replace('.',','),btcUsd:v=>fUSD0.format(v)}[k] || (v=>fUSD.format(v));
-  const ctx=$('#cQuote').getContext('2d');
-  mk('cQuote',{type:'line',data:{labels:R.map(r=>dBR(r.data)),datasets:[{data:R.map(r=>r[k]),borderColor:col,backgroundColor:grad(ctx,col),fill:true,tension:.3,pointRadius:2,borderWidth:2}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmt(c.raw)}}},
-    scales:{x:{ticks:{maxTicksLimit:MOB()?4:8,maxRotation:0},grid:{display:false}},y:{ticks:{callback:fmt},grid:{color:'rgba(36,48,79,.5)'}}}}});
 }
 
 /* ================= form ================= */
