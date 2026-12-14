@@ -398,6 +398,10 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
     <div class="card"><h3><span>Dia a dia × Investimentos</span><span class="badge">sem taxas</span></h3><div class="ch sm"><canvas id="cMix"></canvas></div></div>
     <div class="card"><h3><span>Parcelas já contratadas</span><span class="badge" id="cParcB"></span></h3><div class="ch sm"><canvas id="cParc"></canvas></div></div>
   </div>
+  <div class="card mb"><h3><span>📆 Parcelas a vencer</span><span class="badge" id="cFutB"></span></h3>
+    <div class="apstats" id="cFutS"></div>
+    <div class="tscroll" style="max-height:420px"><table id="cFut"></table></div>
+    <p class="note" style="margin-top:10px">Lido das compras parceladas da última fatura (parcela atual k/n → faltam n−k). Clique no cabeçalho para ordenar. Parcelado sem juros da loja não dá desconto ao adiantar; só compensa se a parcela tiver juros (ex.: parcelamento do Itaú) ou para liberar limite.</p></div>
   <div class="card mb" style="padding-bottom:10px"><div class="row" style="flex-wrap:wrap;gap:10px"><label style="margin:0">Detalhe da fatura de</label><select id="cMes" style="width:auto;padding:6px 10px"></select>
     <div class="seg" id="cQuem" style="margin-left:auto"><button data-q="" class="on">Todos</button><button data-q="g">Gustavo</button><button data-q="d">Deborah</button></div></div></div>
   <div class="grid g2 mb">
@@ -902,6 +906,14 @@ async function renderCartao(){
     {label:'Outras parcelas',data:fk.map(k=>sch[k].outros),backgroundColor:'#a78bfacc',borderRadius:4,stack:'s'}]},
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`,footer:c=>{const x=sch[fk[c[0].dataIndex]]; return 'Total: '+brl0(x.casa+x.cons+x.outros);}}}},
       scales:{x:{stacked:true,grid:{display:false},ticks:{maxRotation:0}},y:{...yMoney,stacked:true}}}});
+  /* ---------- parcelas a vencer ---------- */
+  CS.fut = (DU?.tx||[]).filter(t=>t[6]>t[5]&&t[5]>0).map(t=>({d:t[0],n:t[1],q:t[3],c:t[4],v:t[2],k:t[5],tot:t[6],rest:t[6]-t[5],saldo:t[2]*(t[6]-t[5]),fim:addM(M,t[6]-t[5])}));
+  CS.futSort ??= {k:'saldo',dir:-1};
+  const FT=CS.fut, sT=FT.reduce((s,x)=>s+x.saldo,0), gT=FT.filter(x=>x.q==='g').reduce((s,x)=>s+x.saldo,0);
+  const by=g=>FT.filter(g).reduce((s,x)=>s+x.saldo,0);
+  $('#cFutB').textContent = FT.length+' compras parceladas';
+  $('#cFutS').innerHTML = `<div><small>Saldo a vencer</small><b class="num">${brl0(sT)}</b></div><div><small>Gustavo · Deborah</small><b class="num">${brl0(gT)} · ${brl0(sT-gT)}</b></div><div><small>Casa nova</small><b class="num">${brl0(by(x=>isCasa(x.c)))}</b></div><div><small>Consumo (fora casa e consórcio)</small><b class="num">${brl0(by(x=>!FORA(x.c)))}</b></div>`;
+  renderFut();
   /* ---------- detalhe ---------- */
   const DM=Object.keys(C.detalhes||{}).sort().reverse();
   const sel=$('#cMes'); if(!sel.options.length){ sel.innerHTML=DM.map(m=>`<option value="${m}">${mesL(m)}${C.detalhes[m].parcial?' (parcial)':''}</option>`).join(''); sel.onchange=()=>{CS.cat=null; detCartao();};
@@ -914,6 +926,13 @@ async function renderCartao(){
     F.slice().reverse().map(f=>{ const i=ok.indexOf(f), p=i>0?ok[i-1].total:null, t=f.total;
       return `<tr><td>${mesL(f.mes)}${f.obs?' <small style="color:var(--dim)" title="'+esc(f.obs)+'">*</small>':''}</td>${td(f.gus)}${td(f.deh)}${td(f.outros)}<td class="num" style="text-align:right"><b>${t!=null?brl(t):'—'}</b></td><td class="num ${t!=null&&p?(t>p?'down':'up'):''}" style="text-align:right">${t!=null&&p?pct(t/p-1):'—'}</td></tr>`; }).join('');
   $('#cNota').textContent = (C.nota||'')+' Divisão por pessoa a partir de jan/26; antes disso só o total.';
+}
+function renderFut(){
+  const S2=CS.futSort, F=CS.fut.slice().sort((a,b)=>{const x=a[S2.k],y=b[S2.k]; return (typeof x==='string'? x.localeCompare(y) : x-y)*S2.dir;});
+  const th=(k,l,r)=>`<th data-k="${k}" style="cursor:pointer;${r?'text-align:right':''}">${l}${S2.k===k?(S2.dir<0?' ▾':' ▴'):''}</th>`;
+  const tr=x=>`<tr><td class="num">${esc(x.d)}</td><td>${esc(x.n)}<br><small style="color:var(--dim)">${esc(CN(x.c))}</small></td><td><span class="badge" style="background:${PCOL[x.q]}22;color:${PCOL[x.q]}">${x.q==='g'?'G':'D'}</span></td><td class="num" style="text-align:right">${brl(x.v)}</td><td class="num" style="text-align:right">${x.k}/${x.tot}</td><td class="num" style="text-align:right">${x.rest}</td><td class="num" style="text-align:right"><b>${brl(x.saldo)}</b></td><td class="num">${mesL(x.fim)}</td></tr>`;
+  $('#cFut').innerHTML = '<tr>'+th('d','Compra')+th('n','Estabelecimento')+'<th></th>'+th('v','Parcela',1)+th('k','Atual',1)+th('rest','Faltam',1)+th('saldo','Saldo',1)+th('fim','Termina')+'</tr>'+F.map(tr).join('');
+  $$('#cFut th[data-k]').forEach(h=>h.onclick=()=>{ const k=h.dataset.k; CS.futSort = CS.futSort.k===k? {k,dir:-CS.futSort.dir} : {k,dir:(k==='saldo'||k==='v'||k==='rest')?-1:1}; renderFut(); });
 }
 function detCartao(){
   const C=S.cart, P=C.pessoas, m=$('#cMes').value, D=C.detalhes[m], q=CS.q;
