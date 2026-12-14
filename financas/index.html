@@ -400,8 +400,9 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
   </div>
   <div class="card mb"><h3><span>📆 Parcelas a vencer</span><span class="badge" id="cFutB"></span></h3>
     <div class="apstats" id="cFutS"></div>
+    <div id="cFutV" class="recs" style="margin-bottom:14px"></div>
     <div class="tscroll" style="max-height:420px"><table id="cFut"></table></div>
-    <p class="note" style="margin-top:10px">Lido das compras parceladas da última fatura (parcela atual k/n → faltam n−k). Clique no cabeçalho para ordenar. Parcelado sem juros da loja não dá desconto ao adiantar; só compensa se a parcela tiver juros (ex.: parcelamento do Itaú) ou para liberar limite.</p></div>
+    <p class="note" style="margin-top:10px">Lido das compras parceladas da última fatura (parcela atual k/n → faltam n−k). Clique no cabeçalho para ordenar. O Itaú dá 9,5% a.a. de desconto ao antecipar (app Itaú → Cartões → Antecipar parcelas). "Ganho vs CDI" = desconto menos o rendimento que o dinheiro teria aplicado até cada vencimento.</p></div>
   <div class="card mb" style="padding-bottom:10px"><div class="row" style="flex-wrap:wrap;gap:10px"><label style="margin:0">Detalhe da fatura de</label><select id="cMes" style="width:auto;padding:6px 10px"></select>
     <div class="seg" id="cQuem" style="margin-left:auto"><button data-q="" class="on">Todos</button><button data-q="g">Gustavo</button><button data-q="d">Deborah</button></div></div></div>
   <div class="grid g2 mb">
@@ -907,11 +908,16 @@ async function renderCartao(){
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`,footer:c=>{const x=sch[fk[c[0].dataIndex]]; return 'Total: '+brl0(x.casa+x.cons+x.outros);}}}},
       scales:{x:{stacked:true,grid:{display:false},ticks:{maxRotation:0}},y:{...yMoney,stacked:true}}}});
   /* ---------- parcelas a vencer ---------- */
-  CS.fut = (DU?.tx||[]).filter(t=>t[6]>t[5]&&t[5]>0).map(t=>({d:t[0],n:t[1],q:t[3],c:t[4],v:t[2],k:t[5],tot:t[6],rest:t[6]-t[5],saldo:t[2]*(t[6]-t[5]),fim:addM(M,t[6]-t[5])}));
+  const AT=C.antecipacao||{descontoAA:9.5,selic:13.75}, iI=Math.pow(1+AT.descontoAA/100,1/12)-1, cdiL=(AT.selic-0.1)*0.85, iC=Math.pow(1+cdiL/100,1/12)-1;
+  const pv=(v,n,i)=>{let s=0; for(let j=1;j<=n;j++) s+=v/Math.pow(1+i,j); return s;};
+  CS.fut = (DU?.tx||[]).filter(t=>t[6]>t[5]&&t[5]>0).map(t=>{ const rest=t[6]-t[5], saldo=t[2]*rest, hoje=pv(t[2],rest,iI); return {d:t[0],n:t[1],q:t[3],c:t[4],v:t[2],k:t[5],tot:t[6],rest,saldo,hoje,desc:saldo-hoje,liq:pv(t[2],rest,iC)-hoje,fim:addM(M,rest)}; });
+  CS.at={AT,cdiL};
   CS.futSort ??= {k:'saldo',dir:-1};
   const FT=CS.fut, sT=FT.reduce((s,x)=>s+x.saldo,0), gT=FT.filter(x=>x.q==='g').reduce((s,x)=>s+x.saldo,0);
   const by=g=>FT.filter(g).reduce((s,x)=>s+x.saldo,0);
   $('#cFutB').textContent = FT.length+' compras parceladas';
+  const dT=FT.reduce((s,x)=>s+x.desc,0), lT=FT.reduce((s,x)=>s+x.liq,0), hT=FT.reduce((s,x)=>s+x.hoje,0);
+  $('#cFutV').innerHTML = `<div class="rec ${lT>=0?'ok':'warn'}"><i>${lT>=0?'✅':'⚖️'}</i><div><b>Adiantar tudo hoje:</b> você pagaria ${brl0(hT)} em vez de ${brl0(sT)} (desconto de ${brl0(dT)}, taxa do Itaú ${String(AT.descontoAA).replace('.',',')}% a.a.). Deixando o dinheiro aplicado a ~${cdiL.toFixed(1).replace('.',',')}% a.a. líquido (CDI com Selic ${String(AT.selic).replace('.',',')}%, IR 15%), ele renderia mais que o desconto: `+(lT>=0?`adiantar <b>ganha ${brl0(lT)}</b>.`:`adiantar <b>custa ${brl0(-lT)}</b> no total. Financeiramente não compensa; só vale pelo psicológico ou para liberar limite.`)+`</div></div>`;
   $('#cFutS').innerHTML = `<div><small>Saldo a vencer</small><b class="num">${brl0(sT)}</b></div><div><small>Gustavo · Deborah</small><b class="num">${brl0(gT)} · ${brl0(sT-gT)}</b></div><div><small>Casa nova</small><b class="num">${brl0(by(x=>isCasa(x.c)))}</b></div><div><small>Consumo (fora casa e consórcio)</small><b class="num">${brl0(by(x=>!FORA(x.c)))}</b></div>`;
   renderFut();
   /* ---------- detalhe ---------- */
@@ -930,9 +936,9 @@ async function renderCartao(){
 function renderFut(){
   const S2=CS.futSort, F=CS.fut.slice().sort((a,b)=>{const x=a[S2.k],y=b[S2.k]; return (typeof x==='string'? x.localeCompare(y) : x-y)*S2.dir;});
   const th=(k,l,r)=>`<th data-k="${k}" style="cursor:pointer;${r?'text-align:right':''}">${l}${S2.k===k?(S2.dir<0?' ▾':' ▴'):''}</th>`;
-  const tr=x=>`<tr><td class="num">${esc(x.d)}</td><td>${esc(x.n)}<br><small style="color:var(--dim)">${esc(CN(x.c))}</small></td><td><span class="badge" style="background:${PCOL[x.q]}22;color:${PCOL[x.q]}">${x.q==='g'?'G':'D'}</span></td><td class="num" style="text-align:right">${brl(x.v)}</td><td class="num" style="text-align:right">${x.k}/${x.tot}</td><td class="num" style="text-align:right">${x.rest}</td><td class="num" style="text-align:right"><b>${brl(x.saldo)}</b></td><td class="num">${mesL(x.fim)}</td></tr>`;
-  $('#cFut').innerHTML = '<tr>'+th('d','Compra')+th('n','Estabelecimento')+'<th></th>'+th('v','Parcela',1)+th('k','Atual',1)+th('rest','Faltam',1)+th('saldo','Saldo',1)+th('fim','Termina')+'</tr>'+F.map(tr).join('');
-  $$('#cFut th[data-k]').forEach(h=>h.onclick=()=>{ const k=h.dataset.k; CS.futSort = CS.futSort.k===k? {k,dir:-CS.futSort.dir} : {k,dir:(k==='saldo'||k==='v'||k==='rest')?-1:1}; renderFut(); });
+  const tr=x=>`<tr><td class="num">${esc(x.d)}</td><td>${esc(x.n)}<br><small style="color:var(--dim)">${esc(CN(x.c))}</small></td><td><span class="badge" style="background:${PCOL[x.q]}22;color:${PCOL[x.q]}">${x.q==='g'?'G':'D'}</span></td><td class="num" style="text-align:right">${brl(x.v)}</td><td class="num" style="text-align:right">${x.k}/${x.tot}</td><td class="num" style="text-align:right">${x.rest}</td><td class="num" style="text-align:right"><b>${brl(x.saldo)}</b></td><td class="num" style="text-align:right">${brl(x.desc)}</td><td class="num ${x.liq>=0?'up':'down'}" style="text-align:right">${x.liq>=0?'+':'−'}${brl(Math.abs(x.liq))}</td><td class="num">${mesL(x.fim)}</td></tr>`;
+  $('#cFut').innerHTML = '<tr>'+th('d','Compra')+th('n','Estabelecimento')+'<th></th>'+th('v','Parcela',1)+th('k','Atual',1)+th('rest','Faltam',1)+th('saldo','Saldo',1)+th('desc','Desconto Itaú',1)+th('liq','Ganho vs CDI',1)+th('fim','Termina')+'</tr>'+F.map(tr).join('');
+  $$('#cFut th[data-k]').forEach(h=>h.onclick=()=>{ const k=h.dataset.k; CS.futSort = CS.futSort.k===k? {k,dir:-CS.futSort.dir} : {k,dir:(k==='saldo'||k==='v'||k==='rest'||k==='desc')?-1:1}; renderFut(); });
 }
 function detCartao(){
   const C=S.cart, P=C.pessoas, m=$('#cMes').value, D=C.detalhes[m], q=CS.q;
