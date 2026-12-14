@@ -206,6 +206,7 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
     <button data-v="form"><i>➕</i><span>Nova quinzena</span></button>
     <button data-v="history"><i>🗂️</i><span>Histórico</span></button>
     <button data-v="boletos"><i>🧾</i><span>Boletos</span></button>
+    <button data-v="cartao"><i>💳</i><span>Cartão</span></button>
     <button data-v="config"><i>⚙️</i><span>Ajustes</span></button>
   </nav>
   <div class="hright"><div class="sync"><i class="dot" id="liveDot"></i><span class="t" id="liveTxt">cotações…</span></div>
@@ -381,6 +382,21 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
       </div>
     </div>
   </div>
+</section>
+
+<!-- CARTAO -->
+<section id="v-cartao" class="hidden">
+  <div class="grid g4 mb" id="cStats"></div>
+  <div class="card mb"><h3><span>Fatura por mês (vencimento)</span><span class="badge" id="cBadge"></span></h3>
+    <div class="ch"><canvas id="cCart"></canvas></div></div>
+  <div class="card mb" style="padding-bottom:10px"><div class="row"><label style="margin:0">Detalhe da fatura de</label><select id="cMes" style="width:auto;padding:6px 10px"></select></div></div>
+  <div class="grid g2 mb">
+    <div class="card"><h3>Por categoria</h3><div id="cCat"></div></div>
+    <div class="card"><h3>Maiores lançamentos</h3><div class="tscroll" id="cTop"></div></div>
+  </div>
+  <div class="card"><h3>Histórico</h3><div class="tscroll"><table id="cTable"></table></div>
+    <p class="note" style="margin-top:12px" id="cNota"></p>
+    <p class="note" style="margin-top:6px">Atualizado pelo Claude a partir do PDF da fatura do Itaú.</p></div>
 </section>
 
 <!-- CONFIG -->
@@ -570,7 +586,7 @@ function boot(){
   fetchLive(); setInterval(fetchLive, 300000);
 }
 function seg(sel,b){ $$(sel+' button').forEach(x=>x.classList.toggle('on',x===b)); }
-function show(v){ $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $$('main>section').forEach(s=>s.classList.toggle('hidden', s.id!=='v-'+v)); window.scrollTo(0,0); if(v==='imovel') renderImovel(); }
+function show(v){ $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $$('main>section').forEach(s=>s.classList.toggle('hidden', s.id!=='v-'+v)); window.scrollTo(0,0); if(v==='imovel') renderImovel(); if(v==='cartao') renderCartao(); }
 const val = r => S.withPass ? r.total : (r.semPassarim ?? r.total);
 
 function findAtOrBefore(iso){ let f=null; for(const r of rows()) if(r.data<=iso) f=r; return f; }
@@ -793,6 +809,57 @@ function chartStack(){
   mk('cStack',{type:'line',data:{labels:R.map(r=>dBR(r.data)),datasets:keys.map(k=>({label:CATS[k].l,data:R.map(r=>catTotals(r)[k]||0),backgroundColor:CATS[k].col+'aa',borderColor:CATS[k].col,borderWidth:1,fill:true,pointRadius:0,tension:.25}))},
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7,font:{size:11}}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`}}},
     scales:{x:{ticks:{maxTicksLimit:MOB()?4:6,maxRotation:0},grid:{display:false}},y:{...yMoney,stacked:true}}}});
+}
+
+/* ================= cartão ================= */
+const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const mesL = m => { const [y,mm]=m.split('-'); return MES[+mm-1]+'/'+y.slice(2); };
+const PCOL = {gus:'#34d399', deh:'#f472b6', outros:'#8a95b3', tot:'#a78bfa'};
+async function renderCartao(){
+  if(!S.cart){ try { S.cart = await (await fetch('cartao.json?t='+Date.now(),{cache:'no-store'})).json(); } catch { $('#cStats').innerHTML='<div class="card">Não consegui carregar as faturas.</div>'; return; } }
+  const C=S.cart, P=C.pessoas, F=C.faturas.slice().sort((a,b)=>a.mes<b.mes?-1:1);
+  const ok=F.filter(f=>f.total!=null), U=ok[ok.length-1], A=ok[ok.length-2];
+  const u12=ok.slice(-12).map(f=>f.total), med=u12.reduce((a,b)=>a+b,0)/u12.length;
+  const DU=C.detalhes?.[U.mes];
+  const st=(t,v,sub,c)=>`<div class="card"><h3>${t}</h3><div class="num ${c||''}" style="font-size:24px;font-weight:700">${v}</div><div class="sub">${sub}</div></div>`;
+  $('#cStats').innerHTML =
+    st('Fatura de '+mesL(U.mes), brl0(U.total), U.gus!=null? `${P.gus} ${brl0(U.gus)} · ${P.deh} ${brl0(U.deh)}` : '') +
+    st('vs. '+mesL(A.mes), sgn(U.total-A.total), pct(U.total/A.total-1), U.total>A.total?'down':'up') +
+    st('Média 12 meses', brl0(med), 'última fatura '+pct(U.total/med-1)+' da média') +
+    st('Parcelas já contratadas', DU?.parcFuturas!=null? brl0(DU.parcFuturas):'—', DU?.parcProx!=null? 'próxima fatura já tem '+brl0(DU.parcProx):'');
+  $('#cBadge').textContent = C.cartao||''; 
+  const mm=F.map((f,i)=>{ const w=F.slice(Math.max(0,i-11),i+1).filter(x=>x.total!=null).map(x=>x.total); return w.length<3?null:w.reduce((a,b)=>a+b,0)/w.length; });
+  const ds=(k,l,fn)=>({type:'bar',label:l,data:F.map(fn),backgroundColor:PCOL[k]+'cc',borderRadius:4,stack:'s'});
+  mk('cCart',{type:'bar',data:{labels:F.map(f=>mesL(f.mes)),datasets:[
+    ds('gus',P.gus,f=>f.gus??null), ds('deh',P.deh,f=>f.deh??null), ds('outros','Taxas/outros',f=>f.outros>0?f.outros:null),
+    ds('tot','Sem divisão',f=>f.gus==null?f.total:null),
+    {type:'line',label:'Média 12m',data:mm,borderColor:'#22d3ee',borderDash:[5,4],pointRadius:0,borderWidth:1.6,tension:.3,spanGaps:true}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{labels:{usePointStyle:true,boxWidth:8,font:{size:MOB()?10.5:12}}},tooltip:{filter:c=>c.raw!=null,callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`,
+        footer:c=>{const f=F[c[0].dataIndex]; return f.total!=null&&f.gus!=null?'Total: '+brl0(f.total):'';}}}},
+      scales:{x:{stacked:true,ticks:{maxTicksLimit:MOB()?6:14,maxRotation:0},grid:{display:false}},y:{...yMoney,stacked:true}}}});
+  /* detalhe por mês */
+  const DM=Object.keys(C.detalhes||{}).sort().reverse();
+  const sel=$('#cMes'); if(!sel.options.length){ sel.innerHTML=DM.map(m=>`<option value="${m}">${mesL(m)}</option>`).join(''); sel.onchange=()=>detCartao(); }
+  detCartao();
+  /* tabela */
+  const td=v=>`<td class="num" style="text-align:right">${v!=null?brl(v):'—'}</td>`;
+  $('#cTable').innerHTML=`<tr><th>Vencimento</th><th style="text-align:right">${P.gus}</th><th style="text-align:right">${P.deh}</th><th style="text-align:right">Taxas</th><th style="text-align:right">Total</th><th style="text-align:right">vs. anterior</th></tr>`+
+    F.slice().reverse().map(f=>{ const i=ok.indexOf(f), p=i>0?ok[i-1].total:null, t=f.total;
+      return `<tr><td>${mesL(f.mes)}${f.obs?' <small style="color:var(--dim)" title="'+esc(f.obs)+'">*</small>':''}</td>${td(f.gus)}${td(f.deh)}${td(f.outros)}<td class="num" style="text-align:right"><b>${t!=null?brl(t):'—'}</b></td><td class="num ${t!=null&&p?(t>p?'down':'up'):''}" style="text-align:right">${t!=null&&p?pct(t/p-1):'—'}</td></tr>`; }).join('');
+  $('#cNota').textContent = (C.nota||'')+' Divisão por pessoa a partir de jan/26; antes disso só o total.';
+}
+function detCartao(){
+  const C=S.cart, P=C.pessoas, m=$('#cMes').value, D=C.detalhes[m];
+  const cats=D.categorias;
+  if(cats?.length){
+    const tg=cats.reduce((s,c)=>s+c.gus,0), tdh=cats.reduce((s,c)=>s+c.deh,0), mx=Math.max(...cats.map(c=>c.gus+c.deh));
+    $('#cCat').innerHTML=`<div class="row" style="gap:14px;font-size:12px;color:var(--muted);margin-bottom:12px"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${PCOL.gus};margin-right:5px"></i>${P.gus} ${brl0(tg)}</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${PCOL.deh};margin-right:5px"></i>${P.deh} ${brl0(tdh)}</span></div>`+
+      cats.map(c=>{const t=c.gus+c.deh; return `<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between;font-size:13px;margin-bottom:4px"><span>${esc(c.cat)}</span><span><b class="num">${brl0(t)}</b> <small class="num" style="color:var(--dim)">${(t/(tg+tdh)*100).toFixed(0)}%</small></span></div>
+        <div class="bar" style="display:flex"><i style="width:${c.gus/mx*100}%;background:${PCOL.gus};border-radius:0" title="${P.gus} ${brl0(c.gus)}"></i><i style="width:${c.deh/mx*100}%;background:${PCOL.deh};border-radius:0" title="${P.deh} ${brl0(c.deh)}"></i></div></div>`;}).join('')+
+      '<p class="note" style="margin-top:8px">Categorias do próprio Itaú. "Diversos" junta Mercado Livre, Shopee, serviços etc.</p>';
+  } else $('#cCat').innerHTML='<p class="note">Não consegui ler as categorias desta fatura com segurança (layout diferente). Escolha outro mês.</p>';
+  $('#cTop').innerHTML = D.maiores?.length ? '<table><tr><th>Data</th><th>Lançamento</th><th></th><th style="text-align:right">Valor</th></tr>'+D.maiores.map(x=>`<tr><td class="num">${esc(x.data)}</td><td>${esc(x.desc)}</td><td><span class="badge" style="background:${PCOL[x.quem]}22;color:${PCOL[x.quem]}">${x.quem==='gus'?'G':'D'}</span></td><td class="num" style="text-align:right">${brl(x.valor)}</td></tr>`).join('')+'</table>' : '';
 }
 
 /* ================= form ================= */
