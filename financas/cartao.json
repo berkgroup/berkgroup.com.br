@@ -1,0 +1,1376 @@
+{
+ "updatedAt": "2026-12-14T00:58:06+00:00",
+ "cartao": "Itaú Personnalité LATAM Pass Visa Infinite",
+ "pessoas": {
+  "gus": "Gustavo",
+  "deh": "Deborah"
+ },
+ "nota": "Gustavo = cartões dele (final 7604 e anteriores); Deborah = adicionais dela. \"Taxas/outros\" = anuidade, IOF e ajustes.",
+ "faturas": [
+  {
+   "mes": "2025-01",
+   "final": "8860",
+   "total": 15280.1
+  },
+  {
+   "mes": "2025-02",
+   "final": "8860",
+   "total": 29037.2
+  },
+  {
+   "mes": "2025-03",
+   "final": "8860",
+   "total": 25991.0
+  },
+  {
+   "mes": "2025-04",
+   "final": "8860",
+   "total": 27455.18
+  },
+  {
+   "mes": "2025-05",
+   "final": "8860",
+   "total": 17610.96
+  },
+  {
+   "mes": "2025-06",
+   "final": "8860",
+   "total": 21076.3
+  },
+  {
+   "mes": "2025-07",
+   "final": "8860",
+   "total": 20647.43
+  },
+  {
+   "mes": "2025-08",
+   "final": "8860",
+   "total": 24103.86
+  },
+  {
+   "mes": "2025-09",
+   "final": "2240",
+   "total": 25610.84
+  },
+  {
+   "mes": "2025-10",
+   "final": "2240",
+   "total": 21139.87
+  },
+  {
+   "mes": "2025-11",
+   "final": "2240",
+   "total": 33787.2
+  },
+  {
+   "mes": "2025-12",
+   "final": "2240",
+   "total": 32027.94
+  },
+  {
+   "mes": "2026-01",
+   "final": "7604",
+   "total": 26938.26,
+   "gus": 14479.81,
+   "deh": 10252.73,
+   "outros": 2205.72
+  },
+  {
+   "mes": "2026-02",
+   "final": "7604",
+   "total": 42347.62,
+   "gus": 28397.75,
+   "deh": 12800.22,
+   "outros": 1149.65
+  },
+  {
+   "mes": "2026-03",
+   "final": "7604",
+   "total": 22711.3,
+   "gus": 8013.34,
+   "deh": 14205.93,
+   "outros": 492.03
+  },
+  {
+   "mes": "2026-04",
+   "final": "7604",
+   "total": 19529.81,
+   "gus": 1830.18,
+   "deh": 16899.49,
+   "outros": 800.14
+  },
+  {
+   "mes": "2026-05",
+   "final": "7604",
+   "total": 15406.97,
+   "gus": 7182.08,
+   "deh": 8224.89,
+   "outros": 0.0
+  },
+  {
+   "mes": "2026-06",
+   "final": "7604",
+   "total": 18794.34,
+   "gus": 7865.31,
+   "deh": 10752.31,
+   "outros": 176.72
+  },
+  {
+   "mes": "2026-07",
+   "final": "7604",
+   "total": 15956.66,
+   "gus": 3600.54,
+   "deh": 11711.42,
+   "outros": 644.7
+  },
+  {
+   "mes": "2026-08",
+   "final": "7604",
+   "total": 25246.5,
+   "gus": 12306.53,
+   "deh": 12073.6,
+   "outros": 866.37
+  },
+  {
+   "mes": "2026-09",
+   "final": "7604",
+   "total": 23207.35,
+   "gus": 9018.42,
+   "deh": 13832.41,
+   "outros": 356.52
+  },
+  {
+   "mes": "2026-10",
+   "final": "7604",
+   "total": 33791.26,
+   "gus": 14539.33,
+   "deh": 18680.01,
+   "outros": 571.92
+  },
+  {
+   "mes": "2026-11",
+   "final": "7604",
+   "total": 36339.68,
+   "obs": "valor da \"fatura anterior\" na fatura de dez/26"
+  },
+  {
+   "mes": "2026-12",
+   "final": "7604",
+   "total": 37396.55,
+   "gus": 17488.18,
+   "deh": 19908.37,
+   "outros": 0.0
+  }
+ ],
+ "detalhes": {
+  "2026-01": {
+   "maiores": [
+    {
+     "data": "01/08",
+     "desc": "HIPERVEL VEICULOS 06/06",
+     "valor": 1939.07,
+     "quem": "gus"
+    },
+    {
+     "data": "17/12",
+     "desc": "ALBONETT LOCACOES",
+     "valor": 1050.0,
+     "quem": "gus"
+    },
+    {
+     "data": "24/10",
+     "desc": "Japaratinga Loun 03/10",
+     "valor": 1017.44,
+     "quem": "gus"
+    },
+    {
+     "data": "15/11",
+     "desc": "DUFRY LOJAS FRANCA02/03",
+     "valor": 917.32,
+     "quem": "deh"
+    },
+    {
+     "data": "16/05",
+     "desc": "RESORTS ONLINE 08/10",
+     "valor": 662.75,
+     "quem": "gus"
+    },
+    {
+     "data": "19/09",
+     "desc": "GRUPO CASAS BAHIA 04/12",
+     "valor": 655.23,
+     "quem": "gus"
+    },
+    {
+     "data": "17/09",
+     "desc": "GRUPO CASAS BAHIA 04/12",
+     "valor": 622.82,
+     "quem": "gus"
+    },
+    {
+     "data": "05/12",
+     "desc": "CARAPRETA*CARAPRE 02/02",
+     "valor": 525.28,
+     "quem": "gus"
+    },
+    {
+     "data": "16/12",
+     "desc": "TOTALPASS",
+     "valor": 479.92,
+     "quem": "deh"
+    },
+    {
+     "data": "18/11",
+     "desc": "PARC=103L MO-CT B02/03",
+     "valor": 426.88,
+     "quem": "deh"
+    }
+   ],
+   "parcFuturas": 50494.55,
+   "parcProx": 12246.45,
+   "categorias": [
+    {
+     "cat": "Diversos",
+     "gus": 2437.72,
+     "deh": 2852.88
+    },
+    {
+     "cat": "Vestuário",
+     "gus": 2308.29,
+     "deh": 1890.37
+    },
+    {
+     "cat": "Turismo e lazer",
+     "gus": 1851.75,
+     "deh": 2022.71
+    },
+    {
+     "cat": "Alimentação",
+     "gus": 2702.6,
+     "deh": 643.13
+    },
+    {
+     "cat": "Transporte",
+     "gus": 2851.33,
+     "deh": 353.83
+    },
+    {
+     "cat": "Saúde",
+     "gus": 1353.06,
+     "deh": 697.26
+    },
+    {
+     "cat": "Outros",
+     "gus": 152.05,
+     "deh": 926.68
+    },
+    {
+     "cat": "Educação",
+     "gus": 0,
+     "deh": 606.0
+    },
+    {
+     "cat": "Casa",
+     "gus": 360.7,
+     "deh": 193.91
+    },
+    {
+     "cat": "Hobby",
+     "gus": 462.31,
+     "deh": 65.96
+    }
+   ]
+  },
+  "2026-02": {
+   "maiores": [
+    {
+     "data": "15/11",
+     "desc": "DUFRY LOJAS FRANCA03/03",
+     "valor": 917.32,
+     "quem": "deh"
+    },
+    {
+     "data": "16/05",
+     "desc": "RESORTS ONLINE 09/10",
+     "valor": 662.75,
+     "quem": "gus"
+    },
+    {
+     "data": "10/01",
+     "desc": "Eventim *Eventim",
+     "valor": 626.64,
+     "quem": "gus"
+    },
+    {
+     "data": "24/01",
+     "desc": "MOMA PINHEIROS",
+     "valor": 527.0,
+     "quem": "gus"
+    },
+    {
+     "data": "18/11",
+     "desc": "PARC=103L MO-CT B03/03",
+     "valor": 426.88,
+     "quem": "deh"
+    },
+    {
+     "data": "28/01",
+     "desc": "CASA PRAIA",
+     "valor": 419.0,
+     "quem": "deh"
+    },
+    {
+     "data": "13/01",
+     "desc": "BEEP SAUDE 01/02",
+     "valor": 399.0,
+     "quem": "gus"
+    },
+    {
+     "data": "24/10",
+     "desc": "AZULHGSTPV 04/05",
+     "valor": 387.16,
+     "quem": "deh"
+    },
+    {
+     "data": "04/01",
+     "desc": "RAY I 9200 I MORUM03/10",
+     "valor": 375.9,
+     "quem": "gus"
+    },
+    {
+     "data": "04/01",
+     "desc": "RAY I 9200 I MORUM04/10",
+     "valor": 375.9,
+     "quem": "gus"
+    }
+   ],
+   "parcFuturas": 26402.51,
+   "parcProx": 9308.56
+  },
+  "2026-03": {
+   "maiores": [
+    {
+     "data": "08/02",
+     "desc": "BOM BEEF - PANAMBY",
+     "valor": 763.09,
+     "quem": "deh"
+    },
+    {
+     "data": "16/05",
+     "desc": "RESORTS ONLINE 10/10",
+     "valor": 662.75,
+     "quem": "gus"
+    },
+    {
+     "data": "17/09",
+     "desc": "GRUPO CASAS BAHIA 07/12",
+     "valor": 622.82,
+     "quem": "gus"
+    },
+    {
+     "data": "07/02",
+     "desc": "ZAFFARI MORUMBI",
+     "valor": 559.33,
+     "quem": "deh"
+    },
+    {
+     "data": "26/02",
+     "desc": "BEEP SAUDE 01/02",
+     "valor": 549.0,
+     "quem": "gus"
+    },
+    {
+     "data": "13/01",
+     "desc": "BEEP SAUDE 02/02",
+     "valor": 399.0,
+     "quem": "gus"
+    },
+    {
+     "data": "03/03",
+     "desc": "MERCADOLIVRE*4PRODUTOS",
+     "valor": 389.2,
+     "quem": "deh"
+    },
+    {
+     "data": "24/10",
+     "desc": "AZULHGSTPV 05/05",
+     "valor": 387.16,
+     "quem": "deh"
+    },
+    {
+     "data": "11/09",
+     "desc": "LEROY MERLIN 06/06",
+     "valor": 360.7,
+     "quem": "gus"
+    },
+    {
+     "data": "15/11",
+     "desc": "GUSTAVO BORGES NAT04/11",
+     "valor": 360.0,
+     "quem": "deh"
+    }
+   ],
+   "parcFuturas": 14521.69,
+   "parcProx": 5416.55
+  },
+  "2026-04": {
+   "maiores": [
+    {
+     "data": "27/03",
+     "desc": "CARRERA NI MOR 01/03",
+     "valor": 561.0,
+     "quem": "deh"
+    },
+    {
+     "data": "26/02",
+     "desc": "BEEP SAUDE 02/02",
+     "valor": 549.0,
+     "quem": "gus"
+    },
+    {
+     "data": "15/03",
+     "desc": "TOTALPASS",
+     "valor": 519.9,
+     "quem": "deh"
+    },
+    {
+     "data": "08/03",
+     "desc": "CARREFOUR SPP 03",
+     "valor": 515.86,
+     "quem": "deh"
+    },
+    {
+     "data": "22/03",
+     "desc": "OBA HORTIFRUTI MORUMBI",
+     "valor": 445.36,
+     "quem": "deh"
+    },
+    {
+     "data": "14/01",
+     "desc": "COMPRA DE PONTOS 03/06",
+     "valor": 443.95,
+     "quem": "deh"
+    },
+    {
+     "data": "08/03",
+     "desc": "MERCADOLIVRE*MERCADOLIV",
+     "valor": 439.53,
+     "quem": "deh"
+    },
+    {
+     "data": "20/03",
+     "desc": "ILUMINAPED PEDIATRIA E",
+     "valor": 425.0,
+     "quem": "deh"
+    },
+    {
+     "data": "31/03",
+     "desc": "flexpag *ENELSP",
+     "valor": 385.23,
+     "quem": "deh"
+    },
+    {
+     "data": "15/11",
+     "desc": "GUSTAVO BORGES NAT05/11",
+     "valor": 360.0,
+     "quem": "deh"
+    }
+   ],
+   "parcFuturas": 14123.47,
+   "parcProx": 4691.46,
+   "categorias": [
+    {
+     "cat": "Alimentação",
+     "gus": 0,
+     "deh": 6073.26
+    },
+    {
+     "cat": "Diversos",
+     "gus": 1271.87,
+     "deh": 3358.65
+    },
+    {
+     "cat": "Vestuário",
+     "gus": 315.4,
+     "deh": 2145.77
+    },
+    {
+     "cat": "Saúde",
+     "gus": 170.14,
+     "deh": 1275.98
+    },
+    {
+     "cat": "Transporte",
+     "gus": 43.0,
+     "deh": 1050.82
+    },
+    {
+     "cat": "Turismo e lazer",
+     "gus": 29.77,
+     "deh": 893.96
+    },
+    {
+     "cat": "Educação",
+     "gus": 0,
+     "deh": 661.0
+    },
+    {
+     "cat": "Hobby",
+     "gus": 0,
+     "deh": 576.39
+    },
+    {
+     "cat": "Outros",
+     "gus": 0,
+     "deh": 524.35
+    },
+    {
+     "cat": "Casa",
+     "gus": 0,
+     "deh": 339.31
+    }
+   ]
+  },
+  "2026-05": {
+   "maiores": [
+    {
+     "data": "09/04",
+     "desc": "DOPAMINA HAI-CT DA",
+     "valor": 606.0,
+     "quem": "deh"
+    },
+    {
+     "data": "27/03",
+     "desc": "CARRERA NI MOR 02/03",
+     "valor": 561.0,
+     "quem": "gus"
+    },
+    {
+     "data": "13/04",
+     "desc": "ASA*46 395 789 GABRIEL",
+     "valor": 500.0,
+     "quem": "deh"
+    },
+    {
+     "data": "22/04",
+     "desc": "MERCADOLIVRE*ERSPORTSIM",
+     "valor": 456.5,
+     "quem": "gus"
+    },
+    {
+     "data": "14/01",
+     "desc": "COMPRA DE PONTOS 04/06",
+     "valor": 443.95,
+     "quem": "deh"
+    },
+    {
+     "data": "10/04",
+     "desc": "IsabelaLeticia",
+     "valor": 434.0,
+     "quem": "gus"
+    },
+    {
+     "data": "01/05",
+     "desc": "RhB WebShop",
+     "valor": 433.12,
+     "quem": "deh"
+    },
+    {
+     "data": "20/04",
+     "desc": "MM RIVEIRA",
+     "valor": 422.06,
+     "quem": "gus"
+    },
+    {
+     "data": "10/04",
+     "desc": "THAIS KEIKO MATSUMOTO",
+     "valor": 400.0,
+     "quem": "deh"
+    },
+    {
+     "data": "15/11",
+     "desc": "GUSTAVO BORGES NAT06/11",
+     "valor": 360.0,
+     "quem": "deh"
+    }
+   ],
+   "parcFuturas": 12511.55,
+   "parcProx": 4939.08,
+   "categorias": [
+    {
+     "cat": "Diversos",
+     "gus": 1682.83,
+     "deh": 2536.31
+    },
+    {
+     "cat": "Alimentação",
+     "gus": 3045.59,
+     "deh": 992.58
+    },
+    {
+     "cat": "Vestuário",
+     "gus": 517.17,
+     "deh": 1603.97
+    },
+    {
+     "cat": "Outros",
+     "gus": 0,
+     "deh": 1396.29
+    },
+    {
+     "cat": "Transporte",
+     "gus": 1180.51,
+     "deh": 42.99
+    },
+    {
+     "cat": "Saúde",
+     "gus": 237.56,
+     "deh": 651.41
+    },
+    {
+     "cat": "Educação",
+     "gus": 0,
+     "deh": 878.5
+    },
+    {
+     "cat": "Hobby",
+     "gus": 461.95,
+     "deh": 98.69
+    },
+    {
+     "cat": "Turismo e lazer",
+     "gus": 29.77,
+     "deh": 9.0
+    },
+    {
+     "cat": "Casa",
+     "gus": 26.7,
+     "deh": 0
+    },
+    {
+     "cat": "Taxas e IOF",
+     "gus": 0,
+     "deh": 15.15
+    }
+   ]
+  },
+  "2026-06": {
+   "maiores": [
+    {
+     "data": "14/05",
+     "desc": "FERNANDO E FERNANDA AS",
+     "valor": 700.0,
+     "quem": "gus"
+    },
+    {
+     "data": "18/05",
+     "desc": "ELVARE SAUDE SERVICOS",
+     "valor": 600.0,
+     "quem": "deh"
+    },
+    {
+     "data": "27/03",
+     "desc": "CARRERA NI MOR 03/03",
+     "valor": 561.0,
+     "quem": "gus"
+    },
+    {
+     "data": "13/05",
+     "desc": "ASA*46 395 789 GABRIEL",
+     "valor": 500.0,
+     "quem": "deh"
+    },
+    {
+     "data": "14/01",
+     "desc": "COMPRA DE PONTOS 05/06",
+     "valor": 443.95,
+     "quem": "deh"
+    },
+    {
+     "data": "16/05",
+     "desc": "JIM.COM LUIZA BARA01/02",
+     "valor": 399.5,
+     "quem": "deh"
+    },
+    {
+     "data": "06/06",
+     "desc": "DOUGLAS ITALIA 0208",
+     "valor": 378.64,
+     "quem": "deh"
+    },
+    {
+     "data": "15/11",
+     "desc": "GUSTAVO BORGES NAT07/11",
+     "valor": 360.0,
+     "quem": "deh"
+    },
+    {
+     "data": "03/06",
+     "desc": "BELEZA URBANA 01/02",
+     "valor": 350.0,
+     "quem": "deh"
+    },
+    {
+     "data": "21/05",
+     "desc": "CARAPRETA*CARAPRE 01/02",
+     "valor": 338.6,
+     "quem": "gus"
+    }
+   ],
+   "parcFuturas": 22242.62,
+   "parcProx": 7287.52,
+   "categorias": [
+    {
+     "cat": "Diversos",
+     "gus": 1041.05,
+     "deh": 3194.82
+    },
+    {
+     "cat": "Alimentação",
+     "gus": 3000.19,
+     "deh": 1141.89
+    },
+    {
+     "cat": "Vestuário",
+     "gus": 1397.27,
+     "deh": 2701.97
+    },
+    {
+     "cat": "Saúde",
+     "gus": 869.15,
+     "deh": 1435.18
+    },
+    {
+     "cat": "Transporte",
+     "gus": 1215.28,
+     "deh": 153.02
+    },
+    {
+     "cat": "Outros",
+     "gus": 97.31,
+     "deh": 1056.44
+    },
+    {
+     "cat": "Educação",
+     "gus": 0,
+     "deh": 860.0
+    },
+    {
+     "cat": "Hobby",
+     "gus": 78.29,
+     "deh": 163.9
+    },
+    {
+     "cat": "Turismo e lazer",
+     "gus": 166.77,
+     "deh": 29.86
+    },
+    {
+     "cat": "Taxas e IOF",
+     "gus": 0,
+     "deh": 15.23
+    }
+   ]
+  },
+  "2026-07": {
+   "maiores": [
+    {
+     "data": "09/06",
+     "desc": "SEPHORA ITALIA",
+     "valor": 948.17,
+     "quem": "deh"
+    },
+    {
+     "data": "22/06",
+     "desc": "PousadaDoRecanto 01/04",
+     "valor": 925.0,
+     "quem": "deh"
+    },
+    {
+     "data": "14/06",
+     "desc": "PRIMARK MILAN VIA TORIN",
+     "valor": 624.58,
+     "quem": "deh"
+    },
+    {
+     "data": "19/06",
+     "desc": "PRIMARK MILAN VIA TORIN",
+     "valor": 539.43,
+     "quem": "deh"
+    },
+    {
+     "data": "13/06",
+     "desc": "ASA*46 395 789 GABRIEL",
+     "valor": 500.0,
+     "quem": "deh"
+    },
+    {
+     "data": "14/01",
+     "desc": "COMPRA DE PONTOS 06/06",
+     "valor": 443.95,
+     "quem": "deh"
+    },
+    {
+     "data": "16/05",
+     "desc": "JIM.COM LUIZA BARA02/02",
+     "valor": 399.5,
+     "quem": "deh"
+    },
+    {
+     "data": "15/11",
+     "desc": "GUSTAVO BORGES NAT08/11",
+     "valor": 360.0,
+     "quem": "deh"
+    },
+    {
+     "data": "03/06",
+     "desc": "BELEZA URBANA 02/02",
+     "valor": 350.0,
+     "quem": "deh"
+    },
+    {
+     "data": "21/05",
+     "desc": "CARAPRETA*CARAPRE 02/02",
+     "valor": 338.6,
+     "quem": "gus"
+    }
+   ],
+   "parcFuturas": 17460.05,
+   "parcProx": 4912.57,
+   "categorias": [
+    {
+     "cat": "Outros",
+     "gus": 0,
+     "deh": 4965.49
+    },
+    {
+     "cat": "Diversos",
+     "gus": 933.95,
+     "deh": 2022.12
+    },
+    {
+     "cat": "Vestuário",
+     "gus": 952.76,
+     "deh": 1561.83
+    },
+    {
+     "cat": "Alimentação",
+     "gus": 893.92,
+     "deh": 165.69
+    },
+    {
+     "cat": "Turismo e lazer",
+     "gus": 29.77,
+     "deh": 934.99
+    },
+    {
+     "cat": "Saúde",
+     "gus": 237.74,
+     "deh": 710.72
+    },
+    {
+     "cat": "Educação",
+     "gus": 0,
+     "deh": 860.0
+    },
+    {
+     "cat": "Transporte",
+     "gus": 465.02,
+     "deh": 89.9
+    },
+    {
+     "cat": "Hobby",
+     "gus": 87.38,
+     "deh": 121.16
+    },
+    {
+     "cat": "Taxas e IOF",
+     "gus": 0,
+     "deh": 159.58
+    },
+    {
+     "cat": "Help",
+     "gus": 0,
+     "deh": 119.94
+    }
+   ]
+  },
+  "2026-08": {
+   "maiores": [
+    {
+     "data": "10/07",
+     "desc": "EC*PASSEIOS",
+     "valor": 1250.0,
+     "quem": "gus"
+    },
+    {
+     "data": "22/06",
+     "desc": "PousadaDoRecanto 02/04",
+     "valor": 925.0,
+     "quem": "deh"
+    },
+    {
+     "data": "31/07",
+     "desc": "CONSORCIO *EMBRA01/03",
+     "valor": 923.96,
+     "quem": "deh"
+    },
+    {
+     "data": "31/07",
+     "desc": "CONSORCIO *EMBRA01/03",
+     "valor": 923.96,
+     "quem": "gus"
+    },
+    {
+     "data": "08/07",
+     "desc": "DisEstDeFernando",
+     "valor": 846.34,
+     "quem": "gus"
+    },
+    {
+     "data": "09/07",
+     "desc": "MIRANTE DO BOLDRO",
+     "valor": 807.0,
+     "quem": "gus"
+    },
+    {
+     "data": "10/07",
+     "desc": "BENEDITA COZINHA AFETI",
+     "valor": 613.76,
+     "quem": "gus"
+    },
+    {
+     "data": "08/07",
+     "desc": "Restaurante",
+     "valor": 611.76,
+     "quem": "deh"
+    },
+    {
+     "data": "23/07",
+     "desc": "CARAPRETA*CARAPRE 01/02",
+     "valor": 588.22,
+     "quem": "gus"
+    },
+    {
+     "data": "08/07",
+     "desc": "PAYGO",
+     "valor": 529.8,
+     "quem": "deh"
+    }
+   ],
+   "parcFuturas": 19536.54,
+   "parcProx": 6877.58,
+   "categorias": [
+    {
+     "cat": "Alimentação",
+     "gus": 5293.56,
+     "deh": 3643.55
+    },
+    {
+     "cat": "Diversos",
+     "gus": 4165.94,
+     "deh": 3368.18
+    },
+    {
+     "cat": "Vestuário",
+     "gus": 1197.67,
+     "deh": 1677.39
+    },
+    {
+     "cat": "Turismo e lazer",
+     "gus": 644.77,
+     "deh": 1210.03
+    },
+    {
+     "cat": "Educação",
+     "gus": 0,
+     "deh": 894.94
+    },
+    {
+     "cat": "Transporte",
+     "gus": 544.02,
+     "deh": 293.26
+    },
+    {
+     "cat": "Outros",
+     "gus": 60.75,
+     "deh": 696.62
+    },
+    {
+     "cat": "Saúde",
+     "gus": 252.34,
+     "deh": 289.63
+    },
+    {
+     "cat": "Hobby",
+     "gus": 147.48,
+     "deh": 0
+    }
+   ]
+  },
+  "2026-09": {
+   "maiores": [
+    {
+     "data": "22/06",
+     "desc": "PousadaDoRecanto 03/04",
+     "valor": 925.0,
+     "quem": "deh"
+    },
+    {
+     "data": "29/08",
+     "desc": "CONSORCIO *EMBRA01/03",
+     "valor": 924.56,
+     "quem": "gus"
+    },
+    {
+     "data": "31/07",
+     "desc": "CONSORCIO *EMBRA02/03",
+     "valor": 923.96,
+     "quem": "deh"
+    },
+    {
+     "data": "31/07",
+     "desc": "CONSORCIO *EMBRA02/03",
+     "valor": 923.96,
+     "quem": "gus"
+    },
+    {
+     "data": "11/08",
+     "desc": "ROSS STORES PR #3953",
+     "valor": 865.94,
+     "quem": "deh"
+    },
+    {
+     "data": "26/08",
+     "desc": "CLINICA PEDIATRICA",
+     "valor": 720.0,
+     "quem": "deh"
+    },
+    {
+     "data": "18/08",
+     "desc": "MERCADOLIVRE*DIOGO01/10",
+     "valor": 599.18,
+     "quem": "gus"
+    },
+    {
+     "data": "23/07",
+     "desc": "CARAPRETA*CARAPRE 02/02",
+     "valor": 588.22,
+     "quem": "gus"
+    },
+    {
+     "data": "13/08",
+     "desc": "ASA*46 395 789 GABRIEL",
+     "valor": 500.0,
+     "quem": "deh"
+    },
+    {
+     "data": "23/08",
+     "desc": "GUSTO ITALIANO RESTAUR",
+     "valor": 487.0,
+     "quem": "gus"
+    }
+   ],
+   "parcFuturas": 30258.88,
+   "parcProx": 10333.34,
+   "categorias": [
+    {
+     "cat": "Diversos",
+     "gus": 3751.96,
+     "deh": 4038.67
+    },
+    {
+     "cat": "Alimentação",
+     "gus": 2343.79,
+     "deh": 3313.46
+    },
+    {
+     "cat": "Vestuário",
+     "gus": 842.0,
+     "deh": 1207.46
+    },
+    {
+     "cat": "Saúde",
+     "gus": 532.16,
+     "deh": 1058.53
+    },
+    {
+     "cat": "Turismo e lazer",
+     "gus": 45.0,
+     "deh": 1379.59
+    },
+    {
+     "cat": "Outros",
+     "gus": 22.75,
+     "deh": 1381.72
+    },
+    {
+     "cat": "Transporte",
+     "gus": 1131.38,
+     "deh": 230.94
+    },
+    {
+     "cat": "Educação",
+     "gus": 222.5,
+     "deh": 934.92
+    },
+    {
+     "cat": "Hobby",
+     "gus": 126.88,
+     "deh": 163.95
+    },
+    {
+     "cat": "Www",
+     "gus": 0,
+     "deh": 76.16
+    },
+    {
+     "cat": "Taxas e IOF",
+     "gus": 0,
+     "deh": 47.01
+    }
+   ]
+  },
+  "2026-10": {
+   "maiores": [
+    {
+     "data": "22/06",
+     "desc": "PousadaDoRecanto 04/04",
+     "valor": 925.0,
+     "quem": "deh"
+    },
+    {
+     "data": "29/08",
+     "desc": "CONSORCIO *EMBRA02/03",
+     "valor": 924.56,
+     "quem": "gus"
+    },
+    {
+     "data": "31/07",
+     "desc": "CONSORCIO *EMBRA03/03",
+     "valor": 923.96,
+     "quem": "deh"
+    },
+    {
+     "data": "31/07",
+     "desc": "CONSORCIO *EMBRA03/03",
+     "valor": 923.96,
+     "quem": "gus"
+    },
+    {
+     "data": "12/09",
+     "desc": "BUZINARI 01/03",
+     "valor": 818.34,
+     "quem": "gus"
+    },
+    {
+     "data": "17/09",
+     "desc": "STB*IMPORTADORCENTERBR",
+     "valor": 723.98,
+     "quem": "deh"
+    },
+    {
+     "data": "11/09",
+     "desc": "PISO DE PEDRA 01/06",
+     "valor": 632.0,
+     "quem": "deh"
+    },
+    {
+     "data": "18/08",
+     "desc": "MERCADOLIVRE*DIOGO02/10",
+     "valor": 599.18,
+     "quem": "gus"
+    },
+    {
+     "data": "04/10",
+     "desc": "MERCADAO ATACADISTA MO",
+     "valor": 547.59,
+     "quem": "gus"
+    },
+    {
+     "data": "08/09",
+     "desc": "ZP *DANIELA G64961",
+     "valor": 520.78,
+     "quem": "deh"
+    }
+   ],
+   "parcFuturas": 56965.48,
+   "parcProx": 16057.49,
+   "categorias": [
+    {
+     "cat": "Diversos",
+     "gus": 4780.01,
+     "deh": 6299.59
+    },
+    {
+     "cat": "Alimentação",
+     "gus": 4031.35,
+     "deh": 3684.92
+    },
+    {
+     "cat": "Vestuário",
+     "gus": 2776.16,
+     "deh": 3722.17
+    },
+    {
+     "cat": "Transporte",
+     "gus": 1642.46,
+     "deh": 981.74
+    },
+    {
+     "cat": "Turismo e lazer",
+     "gus": 137.33,
+     "deh": 1281.79
+    },
+    {
+     "cat": "Casa",
+     "gus": 519.43,
+     "deh": 767.0
+    },
+    {
+     "cat": "Educação",
+     "gus": 161.5,
+     "deh": 1042.44
+    },
+    {
+     "cat": "Saúde",
+     "gus": 365.1,
+     "deh": 265.79
+    },
+    {
+     "cat": "Outros",
+     "gus": 28.0,
+     "deh": 395.63
+    },
+    {
+     "cat": "Hobby",
+     "gus": 97.99,
+     "deh": 238.94
+    }
+   ]
+  },
+  "2026-12": {
+   "maiores": [
+    {
+     "data": "20/10",
+     "desc": "CONSORCIO *EMBRA02/03",
+     "valor": 1267.76,
+     "quem": "gus"
+    },
+    {
+     "data": "20/11",
+     "desc": "TAXA VISTO EUA GDIT",
+     "valor": 1156.25,
+     "quem": "deh"
+    },
+    {
+     "data": "09/10",
+     "desc": "JIM.COM SPAZIO SAN02/03",
+     "valor": 886.68,
+     "quem": "deh"
+    },
+    {
+     "data": "24/11",
+     "desc": "LMP*EDWCLIBERA 01/12",
+     "valor": 833.37,
+     "quem": "gus"
+    },
+    {
+     "data": "12/09",
+     "desc": "BUZINARI 03/03",
+     "valor": 818.34,
+     "quem": "gus"
+    },
+    {
+     "data": "11/09",
+     "desc": "PISO DE PEDRA 03/06",
+     "valor": 632.0,
+     "quem": "deh"
+    },
+    {
+     "data": "18/08",
+     "desc": "MERCADOLIVRE*DIOGO04/10",
+     "valor": 599.18,
+     "quem": "gus"
+    },
+    {
+     "data": "13/11",
+     "desc": "IBERIA *370901000201/10",
+     "valor": 543.04,
+     "quem": "gus"
+    },
+    {
+     "data": "02/10",
+     "desc": "LEROY MERLIN 03/06",
+     "valor": 512.06,
+     "quem": "gus"
+    },
+    {
+     "data": "09/09",
+     "desc": "MP *LINEE 03/08",
+     "valor": 503.89,
+     "quem": "gus"
+    }
+   ],
+   "parcFuturas": 67334.55,
+   "parcProx": 15997.67,
+   "categorias": [
+    {
+     "cat": "Diversos",
+     "gus": 4917.53,
+     "deh": 6708.15
+    },
+    {
+     "cat": "Alimentação",
+     "gus": 5087.51,
+     "deh": 4246.4
+    },
+    {
+     "cat": "Vestuário",
+     "gus": 3592.95,
+     "deh": 4558.11
+    },
+    {
+     "cat": "Transporte",
+     "gus": 1707.11,
+     "deh": 146.0
+    },
+    {
+     "cat": "Outros",
+     "gus": 22.0,
+     "deh": 1552.04
+    },
+    {
+     "cat": "Turismo e lazer",
+     "gus": 833.53,
+     "deh": 642.78
+    },
+    {
+     "cat": "Casa",
+     "gus": 270.58,
+     "deh": 710.59
+    },
+    {
+     "cat": "Educação",
+     "gus": 147.5,
+     "deh": 770.99
+    },
+    {
+     "cat": "Hobby",
+     "gus": 860.98,
+     "deh": 0
+    },
+    {
+     "cat": "Saúde",
+     "gus": 48.49,
+     "deh": 532.81
+    },
+    {
+     "cat": "Taxas e IOF",
+     "gus": 0,
+     "deh": 40.5
+    }
+   ]
+  }
+ }
+}
