@@ -395,7 +395,7 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
   <div class="card mb"><h3><span>Fatura por mês (vencimento)</span><span class="badge" id="cBadge"></span></h3>
     <div class="ch"><canvas id="cCart"></canvas></div></div>
   <div class="grid g2 mb">
-    <div class="card"><h3><span>Dia a dia × Casa nova</span><span class="badge">sem consórcio e taxas</span></h3><div class="ch sm"><canvas id="cMix"></canvas></div></div>
+    <div class="card"><h3><span>Dia a dia × Investimentos</span><span class="badge">sem taxas</span></h3><div class="ch sm"><canvas id="cMix"></canvas></div></div>
     <div class="card"><h3><span>Parcelas já contratadas</span><span class="badge" id="cParcB"></span></h3><div class="ch sm"><canvas id="cParc"></canvas></div></div>
   </div>
   <div class="card mb" style="padding-bottom:10px"><div class="row" style="flex-wrap:wrap;gap:10px"><label style="margin:0">Detalhe da fatura de</label><select id="cMes" style="width:auto;padding:6px 10px"></select>
@@ -828,22 +828,24 @@ const addM = (m,k) => { const d=new Date(+m.slice(0,4), +m.slice(5)-1+k, 1); ret
 const PCOL = {gus:'#34d399', deh:'#f472b6', outros:'#8a95b3', tot:'#a78bfa', g:'#34d399', d:'#f472b6'};
 const CCOL = {'Casa nova (obra e móveis)':'#60a5fa','Casa nova (marcenaria)':'#3b82f6','Restaurantes e delivery':'#fb923c','Mercado':'#fbbf24','Saúde':'#f87171','Viagens':'#22d3ee','Roupas e acessórios':'#f472b6','Transporte e carro':'#a78bfa','Compras online':'#c084fc','Consórcio':'#64748b','Educação e Mariah':'#34d399','Lazer':'#2dd4bf','Beleza e cuidados':'#fda4af','Pet':'#a3e635','Assinaturas':'#94a3b8','Contas da casa':'#cbd5e1','Taxas e IOF':'#475569','Outros':'#8a95b3'};
 const isCasa = c => c.startsWith('Casa nova');
-const FORA = c => isCasa(c) || c==='Consórcio' || c==='Taxas e IOF';     // fora do "dia a dia"
+const isCons = c => c==='Consórcio';
+const FORA = c => isCasa(c) || isCons(c) || c==='Taxas e IOF';     // fora do "dia a dia"
+const CN = c => isCons(c)? 'Consórcio (pago pela comissão Berk)' : c;
 const CS = {q:'', cat:null};
 function catTot(m, q){ const o={}; for(const t of S.cart.detalhes[m]?.tx||[]){ if(q && t[3]!==q) continue; const c=t[4]; o[c]??={g:0,d:0}; o[c][t[3]]+=t[2]; } return o; }
 const sumC = o => Object.values(o).reduce((s,x)=>s+x.g+x.d,0);
 const okM = () => Object.keys(S.cart.detalhes).filter(m=>!S.cart.detalhes[m].parcial).sort();
 function avg6(m, c, q){ const P=okM().filter(x=>x<m).slice(-6); if(!P.length) return null; return P.reduce((s,x)=>{const o=catTot(x,q)[c]; return s+(o?o.g+o.d:0);},0)/P.length; }
-function diaCasa(m, q){ const o=catTot(m,q); let dd=0, cs=0; for(const [c,v] of Object.entries(o)){ if(isCasa(c)) cs+=v.g+v.d; else if(!FORA(c)) dd+=v.g+v.d; } return {dd,cs}; }
-function parcelas(m){ const sch={}; for(const t of S.cart.detalhes[m]?.tx||[]){ const [,,v,,c,k,n]=t; if(!(n>k)) continue; for(let j=1;j<=n-k;j++){ const mm=addM(m,j); sch[mm]??={casa:0,outros:0}; sch[mm][isCasa(c)?'casa':'outros']+=v; } } return sch; }
+function diaCasa(m, q){ const o=catTot(m,q); let dd=0, cs=0, co=0; for(const [c,v] of Object.entries(o)){ if(isCasa(c)) cs+=v.g+v.d; else if(isCons(c)) co+=v.g+v.d; else if(!FORA(c)) dd+=v.g+v.d; } return {dd,cs,co}; }
+function parcelas(m){ const sch={}; for(const t of S.cart.detalhes[m]?.tx||[]){ const [,,v,,c,k,n]=t; if(!(n>k)) continue; for(let j=1;j<=n-k;j++){ const mm=addM(m,j); sch[mm]??={casa:0,cons:0,outros:0}; sch[mm][isCasa(c)?'casa':isCons(c)?'cons':'outros']+=v; } } return sch; }
 
 async function renderCartao(){
   if(!S.cart){ try { S.cart = await (await fetch('cartao.json?t='+Date.now(),{cache:'no-store'})).json(); } catch { $('#cStats').innerHTML='<div class="card">Não consegui carregar as faturas.</div>'; return; } }
   const C=S.cart, P=C.pessoas, F=C.faturas.slice().sort((a,b)=>a.mes<b.mes?-1:1);
   const ok=F.filter(f=>f.total!=null), U=ok[ok.length-1], A=ok[ok.length-2];
   const u12=ok.slice(-12).map(f=>f.total), med=u12.reduce((a,b)=>a+b,0)/u12.length;
-  const DU=C.detalhes?.[U.mes], sch=parcelas(U.mes), nxt=addM(U.mes,1), pNext=sch[nxt]? sch[nxt].casa+sch[nxt].outros : 0;
-  const pTot=Object.values(sch).reduce((s,x)=>s+x.casa+x.outros,0);
+  const DU=C.detalhes?.[U.mes], sch=parcelas(U.mes), nxt=addM(U.mes,1), pNext=sch[nxt]? sch[nxt].casa+sch[nxt].cons+sch[nxt].outros : 0;
+  const pTot=Object.values(sch).reduce((s,x)=>s+x.casa+x.cons+x.outros,0);
   const st=(t,v,sub,c)=>`<div class="card"><h3>${t}</h3><div class="num ${c||''}" style="font-size:24px;font-weight:700">${v}</div><div class="sub">${sub}</div></div>`;
   $('#cStats').innerHTML =
     st('Fatura de '+mesL(U.mes), brl0(U.total), U.gus!=null? `${P.gus} ${brl0(U.gus)} · ${P.deh} ${brl0(U.deh)}` : '') +
@@ -853,11 +855,13 @@ async function renderCartao(){
   /* ---------- recomendações ---------- */
   const R=[], M=U.mes, okL=okM(), prev6=okL.filter(x=>x<M).slice(-6);
   const ddAvg = prev6.length? prev6.reduce((s,x)=>s+diaCasa(x).dd,0)/prev6.length : null, cur=diaCasa(M);
-  const comp = DU?.parcProx ?? pNext;
-  R.push(['info','📅',`<b>${mesL(nxt)} já começa com ${brl0(comp)}</b> em parcelas (${(comp/med*100).toFixed(0)}% da fatura média). `+
+  const comp = DU?.parcProx ?? pNext, cNx = sch[nxt]?.cons||0, compP = comp - cNx;
+  R.push(['info','📅',`<b>${mesL(nxt)} já começa com ${brl0(comp)}</b> em parcelas`+(cNx?`, sendo ${brl0(cNx)} de consórcio (pago pela comissão Berk). Do seu bolso: <b>${brl0(compP)}</b>`:'')+` (${(compP/med*100).toFixed(0)}% da fatura média). `+
     (med>comp? `Para fechar ${mesL(nxt)} na média (${brl0(med)}), sobram <b>${brl0(med-comp)}</b> para compras novas, uns ${brl0((med-comp)/4.3)} por semana.` : `Já passa da média só com parcelas: segure compras novas parceladas.`)]);
   if(ddAvg) R.push([cur.dd>ddAvg*1.1?'warn':'ok', cur.dd>ddAvg*1.1?'⚠️':'✅', `Gastos do dia a dia (sem casa nova, consórcio e taxas): <b>${brl0(cur.dd)}</b> em ${mesL(M)}, ${pct(cur.dd/ddAvg-1)} vs. a média de 6 meses (${brl0(ddAvg)}).`]);
   const casaRest=Object.values(sch).reduce((s,x)=>s+x.casa,0), casaFim=Object.keys(sch).filter(k=>sch[k].casa>0).sort().pop();
+  const consRest=Object.values(sch).reduce((s,x)=>s+x.cons,0);
+  if(cur.co>0) R.push(['ok','🏦',`<b>Consórcio:</b> ${brl0(cur.co)} nesta fatura`+(consRest?` e mais ${brl0(consRest)} contratados`:'')+`. É investimento pago com a comissão da Berk: fica fora do dia a dia e das comparações.`]);
   if(cur.cs>0) R.push(['info','🏠',`<b>Casa nova:</b> ${brl0(cur.cs)} nesta fatura e mais <b>${brl0(casaRest)}</b> já contratados${casaFim?' até '+mesL(casaFim):''}. Isso é investimento no apartamento, não consumo: vale olhar separado da média.`]);
   const o=catTot(M,''), ups=[], downs=[];
   for(const [c,v] of Object.entries(o)){ if(FORA(c)) continue; const t=v.g+v.d, a=avg6(M,c,''); if(a==null||a<150) continue;
@@ -865,8 +869,8 @@ async function renderCartao(){
   ups.sort((x,y)=>(y[1]-y[2])-(x[1]-x[2])).slice(0,2).forEach(([c,t,a])=>R.push(['warn','📈',`<b>${c}</b> subiu para ${brl0(t)} (${pct(t/a-1)} vs. média de ${brl0(a)}). Se voltar à média, sobram ${brl0(t-a)} no mês.`]));
   downs.sort((x,y)=>(y[2]-y[1])-(x[2]-x[1])).slice(0,1).forEach(([c,t,a])=>R.push(['ok','📉',`<b>${c}</b> caiu para ${brl0(t)} (${pct(t/a-1)} vs. média de ${brl0(a)}).`]));
   const dl=(DU?.tx||[]).filter(t=>/^(IFD\*|IFOOD)/i.test(t[1])); if(dl.length>=4){ const v=dl.reduce((s,t)=>s+t[2],0); R.push(['info','🛵',`<b>${dl.length} pedidos de delivery</b> (iFood) somando ${brl0(v)}, média de ${brl0(v/dl.length)} por pedido.`]); }
-  const ml=(DU?.tx||[]).filter(t=>t[6]>1 && !isCasa(t[4])); const mlv=ml.reduce((s,t)=>s+t[2],0);
-  if(mlv>1500) R.push(['info','🧾',`Parcelas de consumo (fora casa nova) somam ${brl0(mlv)} nesta fatura. Evitar parcelar compras pequenas deixa as próximas faturas mais leves.`]);
+  const ml=(DU?.tx||[]).filter(t=>t[6]>1 && !FORA(t[4])); const mlv=ml.reduce((s,t)=>s+t[2],0);
+  if(mlv>1500) R.push(['info','🧾',`Parcelas de consumo (fora casa nova e consórcio) somam ${brl0(mlv)} nesta fatura. Evitar parcelar compras pequenas deixa as próximas faturas mais leves.`]);
   $('#cRec').innerHTML = R.map(([k,i,t])=>`<div class="rec ${k}"><i>${i}</i><div>${t}</div></div>`).join('');
   $('#cRecMes').textContent = 'base: fatura de '+mesL(M);
   /* ---------- gráfico mensal ---------- */
@@ -885,7 +889,8 @@ async function renderCartao(){
   const mix=okL.map(m=>diaCasa(m));
   mk('cMix',{type:'bar',data:{labels:okL.map(mesL),datasets:[
     {label:'Dia a dia',data:mix.map(x=>x.dd),backgroundColor:'#fb923ccc',borderRadius:4,stack:'s'},
-    {label:'Casa nova',data:mix.map(x=>x.cs),backgroundColor:'#60a5facc',borderRadius:4,stack:'s'}]},
+    {label:'Casa nova',data:mix.map(x=>x.cs),backgroundColor:'#60a5facc',borderRadius:4,stack:'s'},
+    {label:'Consórcio (Berk)',data:mix.map(x=>x.co),backgroundColor:'#64748bcc',borderRadius:4,stack:'s'}]},
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`}}},
       scales:{x:{stacked:true,grid:{display:false},ticks:{maxRotation:0}},y:{...yMoney,stacked:true}}}});
   /* ---------- parcelas futuras ---------- */
@@ -893,8 +898,9 @@ async function renderCartao(){
   $('#cParcB').textContent = 'a partir da fatura de '+mesL(M);
   mk('cParc',{type:'bar',data:{labels:fk.map(mesL),datasets:[
     {label:'Casa nova',data:fk.map(k=>sch[k].casa),backgroundColor:'#60a5facc',borderRadius:4,stack:'s'},
+    {label:'Consórcio (Berk)',data:fk.map(k=>sch[k].cons),backgroundColor:'#64748bcc',borderRadius:4,stack:'s'},
     {label:'Outras parcelas',data:fk.map(k=>sch[k].outros),backgroundColor:'#a78bfacc',borderRadius:4,stack:'s'}]},
-    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`,footer:c=>'Total: '+brl0(sch[fk[c[0].dataIndex]].casa+sch[fk[c[0].dataIndex]].outros)}}},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`,footer:c=>{const x=sch[fk[c[0].dataIndex]]; return 'Total: '+brl0(x.casa+x.cons+x.outros);}}}},
       scales:{x:{stacked:true,grid:{display:false},ticks:{maxRotation:0}},y:{...yMoney,stacked:true}}}});
   /* ---------- detalhe ---------- */
   const DM=Object.keys(C.detalhes||{}).sort().reverse();
@@ -918,13 +924,13 @@ function detCartao(){
     `<div class="row" style="gap:14px;font-size:12px;color:var(--muted);margin-bottom:12px">${q!=='d'?leg('g',P.gus,cats.reduce((s,x)=>s+x.g,0)):''}${q!=='g'?leg('d',P.deh,cats.reduce((s,x)=>s+x.d,0)):''}</div>`+
     cats.map(x=>{ const a=avg6(m,x.c,q); const dl=a&&a>50? x.t/a-1 : null;
       const dh=dl==null?'':`<small class="dlt num ${dl>0.1?'down':dl<-0.1?'up':''}" style="${Math.abs(dl)<=0.1?'color:var(--dim)':''}">${dl>0?'▲':'▼'} ${Math.abs(dl*100).toFixed(0)}%</small>`;
-      return `<div class="catrow ${CS.cat===x.c?'sel':''}" data-c="${esc(x.c)}"><div class="row" style="justify-content:space-between;font-size:13px;margin-bottom:4px"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${CCOL[x.c]||'#8a95b3'};margin-right:7px"></i>${esc(x.c)}</span><span><b class="num">${brl0(x.t)}</b> <small class="num" style="color:var(--dim)">${(x.t/tot*100).toFixed(0)}%</small>${dh}</span></div>
+      return `<div class="catrow ${CS.cat===x.c?'sel':''}" data-c="${esc(x.c)}"><div class="row" style="justify-content:space-between;font-size:13px;margin-bottom:4px"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${CCOL[x.c]||'#8a95b3'};margin-right:7px"></i>${esc(CN(x.c))}</span><span><b class="num">${brl0(x.t)}</b> <small class="num" style="color:var(--dim)">${(x.t/tot*100).toFixed(0)}%</small>${dh}</span></div>
         <div class="bar" style="display:flex"><i style="width:${x.g/mx*100}%;background:${PCOL.g};border-radius:0"></i><i style="width:${x.d/mx*100}%;background:${PCOL.d};border-radius:0"></i></div></div>`; }).join('')+
     '<p class="note" style="margin-top:8px">Clique numa categoria para ver os lançamentos. ▲▼ = comparação com a média dos 6 meses anteriores.</p>';
   $$('#cCat .catrow').forEach(r=>r.onclick=()=>{ CS.cat = CS.cat===r.dataset.c? null : r.dataset.c; detCartao(); });
   let L=(D.tx||[]).filter(t=>(!q||t[3]===q) && (!CS.cat||t[4]===CS.cat)).slice().sort((a,b)=>b[2]-a[2]);
   if(!CS.cat) L=L.slice(0,15);
-  $('#cTopT').textContent = CS.cat? `${CS.cat} · ${L.length} lançamentos` : 'Maiores lançamentos';
+  $('#cTopT').textContent = CS.cat? `${CN(CS.cat)} · ${L.length} lançamentos` : 'Maiores lançamentos';
   $('#cTopX').classList.toggle('hidden', !CS.cat);
   $('#cTop').innerHTML = '<table><tr><th>Data</th><th>Lançamento</th><th></th><th style="text-align:right">Valor</th></tr>'+L.map(t=>`<tr><td class="num">${esc(t[0])}</td><td>${esc(t[1])}${t[6]>1?` <small style="color:var(--dim)">${t[5]}/${t[6]}</small>`:''}${CS.cat?'':`<br><small style="color:var(--dim)">${esc(t[4])}</small>`}</td><td><span class="badge" style="background:${PCOL[t[3]]}22;color:${PCOL[t[3]]}">${t[3]==='g'?'G':'D'}</span></td><td class="num" style="text-align:right">${brl(t[2])}</td></tr>`).join('')+'</table>';
 }
