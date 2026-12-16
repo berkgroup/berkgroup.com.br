@@ -494,8 +494,8 @@ const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 function toast(msg, err){ const t=$('#toast'); t.textContent=msg; t.className='toast show'+(err?' err':''); clearTimeout(t._h); t._h=setTimeout(()=>t.className='toast',3200); }
 const PASS = new Set(['passarim','passarimImovel']);   // saem no modo "Sem Imóvel"
 const sumAssets = r => ASSETS.reduce((s,a)=>s+(r[a.k]||0),0);
-// semPassarim segue a coluna D da planilha ("Total s/ Passarim", sem a Caixinha Deborah); na tela, "Sem Imóvel" soma a Deborah
-const semP = r => r.semPassarim==null ? null : +(r.semPassarim+(r.deborah||0)).toFixed(2);
+// semPassarim = coluna D da planilha ("Total s/ Passarim"), já com a Caixinha Deborah
+const semP = r => r.semPassarim ?? null;
 /* ações com cotação na planilha (colunas "Cotação XXX (US$)") */
 const STOCKS = () => (S.data?.acoes?.length ? S.data.acoes : [{tk:'IBM',key:'ibmUsd'}]);
 const lk = a => a.tk.toLowerCase().replace(/[^a-z0-9]/g,'');          // IBM -> ibm (chave em S.live)
@@ -508,7 +508,7 @@ const toB64 = buf => { const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.le
 const S = { sim:{on:false}, dirty:new Set(), data:null, withPass:true, range:3, quote:'ibmUsd', charts:{}, live:{}, editDate:null, editB:null };
 const rows = () => { const P=S.data.patrimonio;
   for(const r of P) if(r.passarimImovel==null && r.total!=null && r.semPassarim!=null){   // líquido do imóvel = coluna R (Total − s/ imóvel − reserva)
-    const v=+(r.total-r.semPassarim-(r.passarim||0)-(r.deborah||0)).toFixed(2); r.passarimImovel = Math.abs(v)<0.01 ? 0 : v; }
+    const v=+(r.total-r.semPassarim-(r.passarim||0)).toFixed(2); r.passarimImovel = Math.abs(v)<0.01 ? 0 : v; }
   return P; };
 const last = () => rows()[rows().length-1];
 
@@ -1006,7 +1006,7 @@ function readForm(){
   for(const k of [...QK(),'passarimMercado','passarimSaldo']){ const el=$('#f_'+k); const v=el?parseNum(el.value):null; if(v!=null) r[k]=v; }
   if(r.passarimMercado!=null) r.passarimImovel=+(r.passarimMercado-(r.passarimSaldo||0)).toFixed(2);
   const o=$('#f_obs').value.trim(); if(o) r.obs=o;
-  r.total=+sumAssets(r).toFixed(2); r.semPassarim=+(r.total-(r.passarim||0)-(r.passarimImovel||0)-(r.deborah||0)).toFixed(2);
+  r.total=+sumAssets(r).toFixed(2); r.semPassarim=+(r.total-(r.passarim||0)-(r.passarimImovel||0)).toFixed(2);
   return r;
 }
 function updTotals(){
