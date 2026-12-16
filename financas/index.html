@@ -333,9 +333,8 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
         <span id="formXtra" style="display:contents"></span>
       </div>
       <div id="formAssets"></div>
-      <div class="fsec">Fora do total</div>
+      <div class="fsec">Observações</div>
       <div class="fgrid">
-        <div><label>Deborah</label><input class="num" id="f_deborah" inputmode="decimal"></div>
         <div style="grid-column:span 2"><label>Observações</label><input id="f_obs"></div>
       </div>
       <div class="totbar">
@@ -457,6 +456,7 @@ const ASSETS = [
   {k:'passarim',    l:'Reserva Passarim (Itaú)', c:'rf'},
   {k:'passarimImovel', l:'Imóvel Passarim (líquido)', c:'imo', calc:true},
   {k:'mariah',      l:'Mariah',             c:'mariah'},
+  {k:'deborah',     l:'Caixinha Deborah',   c:'deb'},
 ];
 const CATS = {
   prev:{l:'Previdência', col:'#a78bfa'},
@@ -466,6 +466,7 @@ const CATS = {
   btc:{l:'Bitcoin', col:'#fb923c'},
   imo:{l:'Imóveis', col:'#60a5fa'},
   mariah:{l:'Mariah', col:'#f472b6'},
+  deb:{l:'Deborah', col:'#f87171'},
 };
 
 /* ================= utils ================= */
@@ -493,6 +494,8 @@ const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 function toast(msg, err){ const t=$('#toast'); t.textContent=msg; t.className='toast show'+(err?' err':''); clearTimeout(t._h); t._h=setTimeout(()=>t.className='toast',3200); }
 const PASS = new Set(['passarim','passarimImovel']);   // saem no modo "Sem Imóvel"
 const sumAssets = r => ASSETS.reduce((s,a)=>s+(r[a.k]||0),0);
+// semPassarim segue a coluna D da planilha ("Total s/ Passarim", sem a Caixinha Deborah); na tela, "Sem Imóvel" soma a Deborah
+const semP = r => r.semPassarim==null ? null : +(r.semPassarim+(r.deborah||0)).toFixed(2);
 /* ações com cotação na planilha (colunas "Cotação XXX (US$)") */
 const STOCKS = () => (S.data?.acoes?.length ? S.data.acoes : [{tk:'IBM',key:'ibmUsd'}]);
 const lk = a => a.tk.toLowerCase().replace(/[^a-z0-9]/g,'');          // IBM -> ibm (chave em S.live)
@@ -505,7 +508,7 @@ const toB64 = buf => { const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.le
 const S = { sim:{on:false}, dirty:new Set(), data:null, withPass:true, range:3, quote:'ibmUsd', charts:{}, live:{}, editDate:null, editB:null };
 const rows = () => { const P=S.data.patrimonio;
   for(const r of P) if(r.passarimImovel==null && r.total!=null && r.semPassarim!=null){   // líquido do imóvel = coluna R (Total − s/ imóvel − reserva)
-    const v=+(r.total-r.semPassarim-(r.passarim||0)).toFixed(2); r.passarimImovel = Math.abs(v)<0.01 ? 0 : v; }
+    const v=+(r.total-r.semPassarim-(r.passarim||0)-(r.deborah||0)).toFixed(2); r.passarimImovel = Math.abs(v)<0.01 ? 0 : v; }
   return P; };
 const last = () => rows()[rows().length-1];
 
@@ -602,7 +605,7 @@ function boot(){
 }
 function seg(sel,b){ $$(sel+' button').forEach(x=>x.classList.toggle('on',x===b)); }
 function show(v){ $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $$('main>section').forEach(s=>s.classList.toggle('hidden', s.id!=='v-'+v)); window.scrollTo(0,0); if(v==='imovel') renderImovel(); if(v==='cartao') renderCartao(); }
-const val = r => S.withPass ? r.total : (r.semPassarim ?? r.total);
+const val = r => S.withPass ? r.total : (semP(r) ?? r.total);
 
 function findAtOrBefore(iso){ let f=null; for(const r of rows()) if(r.data<=iso) f=r; return f; }
 function renderOverview(){
@@ -784,7 +787,7 @@ function chartEvo(){
   const ctx=$('#cEvo').getContext('2d');
   mk('cEvo',{type:'line',data:{labels:R.map(r=>dBR(r.data)),datasets:[
     {label:'Total',data:R.map(r=>r.total),borderColor:'#34d399',backgroundColor:grad(ctx,'#34d399'),fill:true,tension:.3,pointRadius:0,borderWidth:2.2},
-    {label:'Sem Imóvel',data:R.map(r=>r.semPassarim??r.total),borderColor:'#22d3ee',borderDash:[5,4],fill:false,tension:.3,pointRadius:0,borderWidth:1.6},
+    {label:'Sem Imóvel',data:R.map(r=>semP(r)??r.total),borderColor:'#22d3ee',borderDash:[5,4],fill:false,tension:.3,pointRadius:0,borderWidth:1.6},
   ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
     plugins:{legend:{labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`}}},
     scales:{x:{ticks:{maxTicksLimit:MOB()?4:8,maxRotation:0},grid:{display:false}},y:yMoney}}});
@@ -980,7 +983,7 @@ function fillForm(r, date){
   S.dirty=new Set();
   $('#f_data').value=date;
   for(const a of ASSETS) $('#f_'+a.k).value=fmtIn(r[a.k]);
-  for(const k of [...QK(),'deborah','passarimMercado','passarimSaldo']) $('#f_'+k).value=fmtIn(r[k]);
+  for(const k of [...QK(),'passarimMercado','passarimSaldo']) $('#f_'+k).value=fmtIn(r[k]);
   calcImovel();
   $('#f_obs').value = S.editDate ? (r.obs||'') : '';
   updTotals();
@@ -1000,15 +1003,15 @@ function setFormQuotes(){
 function readForm(){
   const r={data:$('#f_data').value};
   for(const a of ASSETS){ const v=parseNum($('#f_'+a.k).value); if(v!=null) r[a.k]=v; }
-  for(const k of [...QK(),'deborah','passarimMercado','passarimSaldo']){ const el=$('#f_'+k); const v=el?parseNum(el.value):null; if(v!=null) r[k]=v; }
+  for(const k of [...QK(),'passarimMercado','passarimSaldo']){ const el=$('#f_'+k); const v=el?parseNum(el.value):null; if(v!=null) r[k]=v; }
   if(r.passarimMercado!=null) r.passarimImovel=+(r.passarimMercado-(r.passarimSaldo||0)).toFixed(2);
   const o=$('#f_obs').value.trim(); if(o) r.obs=o;
-  r.total=+sumAssets(r).toFixed(2); r.semPassarim=+(r.total-(r.passarim||0)-(r.passarimImovel||0)).toFixed(2);
+  r.total=+sumAssets(r).toFixed(2); r.semPassarim=+(r.total-(r.passarim||0)-(r.passarimImovel||0)-(r.deborah||0)).toFixed(2);
   return r;
 }
 function updTotals(){
   const r=readForm(); const ref = S.editDate ? rows()[rows().findIndex(x=>x.data===S.editDate)-1] : last();
-  $('#fTotal').textContent=brl(r.total); $('#fSem').textContent=brl(r.semPassarim);
+  $('#fTotal').textContent=brl(r.total); $('#fSem').textContent=brl(semP(r));
   const d=ref? r.total-ref.total : 0; $('#fVar').innerHTML=ref?`<span class="${cls(d)}">${sgn(d)} (${pct(d/ref.total)})</span>`:'—';
   for(const a of ASSETS){ const el=$('#d_'+a.k); const b=ref?.[a.k]||0, n=r[a.k]||0; el.textContent = ref&&n!==b ? (n>b?'▲':'▼') : ''; el.className='delta '+(n>=b?'up':'down'); }
 }
@@ -1039,12 +1042,12 @@ $('#qForm').addEventListener('submit', async e=>{
 function renderHistory(){
   const f=$('#hFilter').value.trim();
   const R=rows().map((r,i,a)=>({r,p:a[i-1]})).reverse().filter(({r})=>!f || dBR(r.data).includes(f) || (r.obs||'').toLowerCase().includes(f.toLowerCase()));
-  const head=`<tr><th>Data</th><th class="r">Total</th><th class="r">Var.</th><th class="r">Sem Imóvel</th>${ASSETS.map(a=>`<th class="r">${a.l}</th>`).join('')}<th class="r">Deborah</th><th class="r">Dólar</th><th class="r">BTC US$</th><th class="r">IBM US$</th>${XTRA().map(a=>`<th class="r">${a.tk} US$</th>`).join('')}<th>Obs.</th><th></th></tr>`;
+  const head=`<tr><th>Data</th><th class="r">Total</th><th class="r">Var.</th><th class="r">Sem Imóvel</th>${ASSETS.map(a=>`<th class="r">${a.l}</th>`).join('')}<th class="r">Dólar</th><th class="r">BTC US$</th><th class="r">IBM US$</th>${XTRA().map(a=>`<th class="r">${a.tk} US$</th>`).join('')}<th>Obs.</th><th></th></tr>`;
   const n=v=>v==null?'<span style="color:var(--dim)">—</span>':brl0(v);
   $('#hTable').innerHTML=head+R.map(({r,p})=>{ const d=p?r.total-p.total:null; return `<tr>
     <td><b>${dBR(r.data)}</b></td><td class="r num"><b>${brl0(r.total)}</b></td>
-    <td class="r num ${d!=null?cls(d):''}">${d!=null?pct(d/p.total):''}</td><td class="r num">${n(r.semPassarim)}</td>
-    ${ASSETS.map(a=>`<td class="r num">${n(r[a.k])}</td>`).join('')}<td class="r num">${n(r.deborah)}</td>
+    <td class="r num ${d!=null?cls(d):''}">${d!=null?pct(d/p.total):''}</td><td class="r num">${n(semP(r))}</td>
+    ${ASSETS.map(a=>`<td class="r num">${n(r[a.k])}</td>`).join('')}
     <td class="r num">${r.dolar!=null?r.dolar.toFixed(2).replace('.',','):''}</td><td class="r num">${r.btcUsd!=null?fUSD0.format(r.btcUsd):''}</td><td class="r num">${r.ibmUsd!=null?fUSD.format(r.ibmUsd):''}</td>${XTRA().map(a=>`<td class="r num">${r[a.key]!=null?fUSD.format(r[a.key]):''}</td>`).join('')}
     <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;color:var(--muted)" title="${esc(r.obs)}">${esc(r.obs)}</td>
     <td><button class="ico" data-ed="${r.data}" title="Editar">✏️</button><button class="ico" data-del="${r.data}" title="Excluir">🗑️</button></td></tr>`; }).join('');
@@ -1112,8 +1115,8 @@ function renderMeta(){ $('#metaInfo').textContent = S.data?.updatedAt ? 'Dados l
 function download(name, text, type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 $('#expJson').onclick=()=>download('financas-backup-'+new Date().toISOString().slice(0,10)+'.json', JSON.stringify(S.data,null,1), 'application/json');
 $('#expCsv').onclick=()=>{
-  const cols=['data','total','semPassarim',...ASSETS.map(a=>a.k),'passarimMercado','passarimSaldo','deborah',...QK(),'obs'];
-  const head=['Data','Patrimônio Total','Total s/ Passarim',...ASSETS.map(a=>a.l),'Valor de mercado Passarim','Saldo devedor Passarim','Deborah','Dólar','Bitcoin (US$)',...STOCKS().map(a=>`Cotação ${a.tk} (US$)`),'Observações'];
+  const cols=['data','total','semPassarim',...ASSETS.map(a=>a.k),'passarimMercado','passarimSaldo',...QK(),'obs'];
+  const head=['Data','Patrimônio Total','Total s/ Passarim',...ASSETS.map(a=>a.l),'Valor de mercado Passarim','Saldo devedor Passarim','Dólar','Bitcoin (US$)',...STOCKS().map(a=>`Cotação ${a.tk} (US$)`),'Observações'];
   const q=v=>v==null?'':typeof v==='number'?String(v).replace('.',','):'"'+String(v).replace(/"/g,'""')+'"';
   download('financas-historico.csv', '﻿'+[head.join(';'),...rows().map(r=>cols.map(c=>c==='data'?dBR(r.data):q(r[c])).join(';'))].join('\n'), 'text/csv');
 };
