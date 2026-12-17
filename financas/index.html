@@ -150,6 +150,7 @@ tr:hover td{background:rgba(255,255,255,.015)}
 .est.simon{border-color:rgba(251,191,36,.6);background:rgba(251,191,36,.05)}
 @media(max-width:640px){.simbar{padding:10px 12px}.simtxt .note{font-size:11.5px}}
 nav button i{display:none;font-style:normal}
+nav .ns{display:none}
 .donutwrap{grid-template-columns:200px 1fr;align-items:center;gap:20px}.ch.donut{height:200px}
 td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-index:1}th:first-child{z-index:2}
 
@@ -164,6 +165,7 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
   nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;font-size:10.5px;flex:1;border-radius:10px}
   nav button i{display:block;font-size:19px;line-height:1}
   nav button.on{background:var(--card2)}
+  nav button{min-width:0}nav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}nav .nl{display:none}nav .ns{display:inline}
   main{padding:14px 12px calc(90px + env(safe-area-inset-bottom))}
   .grid{gap:12px}.mb{margin-bottom:12px}
   .card{padding:16px;border-radius:14px}
@@ -196,6 +198,8 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
 .rec i{font-style:normal;font-size:18px;line-height:1.2}.rec b{font-weight:600}.rec.warn{border-left:3px solid #fbbf24}.rec.ok{border-left:3px solid var(--acc)}.rec.info{border-left:3px solid #22d3ee}
 .catrow{margin-bottom:8px;cursor:pointer;border-radius:8px;padding:5px 6px;margin-left:-6px;margin-right:-6px}.catrow:hover,.catrow.sel{background:var(--bg2)}
 .dlt{font-size:11px;margin-left:6px}
+.aoli{display:flex;align-items:center;gap:10px;margin:0;padding:8px 4px;border-bottom:1px solid rgba(36,48,79,.55);font-size:13.5px;color:var(--text);cursor:pointer}.aoli:last-child{border-bottom:0}
+.aoli input{width:16px;height:16px;flex:none;accent-color:#34d399;padding:0}.aoli span{flex:1}.aoli.off{opacity:.55}
 </style>
 </head>
 <body>
@@ -208,6 +212,7 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
     <button data-v="overview" class="on"><i>📊</i><span>Visão geral</span></button>
     <button data-v="imovel"><i>🏠</i><span>Imóvel</span></button>
     <button data-v="cartao"><i>💳</i><span>Cartão</span></button>
+    <button data-v="apos"><i>🏖️</i><span class="nl">Aposentadoria</span><span class="ns">Aposentar</span></button>
     <button data-v="form"><i>➕</i><span>Nova quinzena</span></button>
     <button data-v="history"><i>🗂️</i><span>Histórico</span></button>
     <button data-v="boletos"><i>🧾</i><span>Boletos</span></button>
@@ -413,6 +418,49 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
     <p class="note" style="margin-top:6px">Atualizado pelo Claude a partir do PDF da fatura do Itaú.</p></div>
 </section>
 
+<!-- APOSENTADORIA -->
+<section id="v-apos" class="hidden">
+  <div class="rec info mb" style="background:var(--card)"><i>🧪</i><div><b>Rascunho.</b> Quanto patrimônio você precisa para viver de renda, com o custo de vida tirado das faturas do cartão e dos boletos e o patrimônio da última quinzena. Todas as premissas abaixo são editáveis e ficam salvas só neste navegador.</div></div>
+  <div class="grid g-hero mb">
+    <div class="card hero">
+      <h3><span>Patrimônio para viver de renda</span><span class="badge" id="aoBadge">—</span></h3>
+      <div class="big num" id="aoMeta">—</div>
+      <div class="sub" id="aoMetaSub">—</div>
+      <div class="row" style="justify-content:space-between;font-size:12.5px;color:var(--muted);margin:18px 0 6px"><span id="aoPctL">Quanto você já tem</span><b class="num" id="aoPct">—</b></div>
+      <div class="bar"><i id="aoBar" style="width:0"></i></div>
+      <div class="chips" id="aoChips"></div>
+    </div>
+    <div class="card">
+      <h3><span>Custo de vida mensal</span><div class="seg" id="aoQuem"><button data-q="" class="on">Família</button><button data-q="g">Só Gustavo</button></div></h3>
+      <div class="big num" style="font-size:34px" id="aoGasto">—</div>
+      <div class="sub" id="aoGastoSub">—</div>
+      <div class="legend" id="aoGastoLeg" style="margin-top:16px"></div>
+      <div class="seg" id="aoBase" style="margin-top:14px"><button data-b="12" class="on">Média 12m</button><button data-b="6">Média 6m</button><button data-b="1">Última fatura</button></div>
+    </div>
+  </div>
+
+  <div class="card mb"><h3><span>🎛️ Premissas</span><button class="btn btn-g btn-sm" id="aoReset" type="button">↺ Voltar ao padrão</button></h3>
+    <div class="fgrid" id="aoPrem"></div>
+    <p class="note" style="margin-top:12px">Tudo em <b>reais de hoje</b> (juros real = acima da inflação). A inflação só serve para mostrar quanto a meta vale em reais da época. Com taxa de retirada de 4%, o patrimônio precisa ser 25× o gasto anual; com juros real de 4%, em tese, a retirada de 4% não consome o principal.</p>
+  </div>
+
+  <div class="card mb"><h3><span>Projeção até a independência</span><span class="badge" id="aoProjB">—</span></h3>
+    <div class="apstats" id="aoStats"></div>
+    <div class="ch lg"><canvas id="cApos"></canvas></div>
+  </div>
+
+  <div class="grid g2 mb">
+    <div class="card"><h3><span>O que entra no patrimônio que gera renda</span><span class="num badge" id="aoAtivB">—</span></h3><div id="aoAtiv"></div>
+      <p class="note" style="margin-top:10px">Imóvel onde vocês moram não gera renda: fica fora. Marque o que você venderia ou usaria para viver de renda.</p></div>
+    <div class="card"><h3><span>Boletos que continuam na aposentadoria</span><span class="num badge" id="aoBolB">—</span></h3><div id="aoBol"></div>
+      <p class="note" style="margin-top:10px">A fatura do cartão já entra pela média do dia a dia (sem casa nova, consórcio e taxas). Consórcios e financiamento ficam fora por padrão (investimento / já quitado lá na frente).</p></div>
+  </div>
+
+  <div class="card mb"><h3><span>Sensibilidade</span><span class="badge">patrimônio necessário · idade em que chega lá</span></h3>
+    <div class="tscroll"><table id="aoSens"></table></div>
+    <p class="note" style="margin-top:10px">Linhas: taxa de retirada. Colunas: custo de vida mensal. Mantém o aporte e o juros real das premissas.</p></div>
+</section>
+
 <!-- CONFIG -->
 <section id="v-config" class="hidden">
   <div class="grid g2">
@@ -604,7 +652,7 @@ function boot(){
   fetchLive(); setInterval(fetchLive, 300000);
 }
 function seg(sel,b){ $$(sel+' button').forEach(x=>x.classList.toggle('on',x===b)); }
-function show(v){ $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $$('main>section').forEach(s=>s.classList.toggle('hidden', s.id!=='v-'+v)); window.scrollTo(0,0); if(v==='imovel') renderImovel(); if(v==='cartao') renderCartao(); }
+function show(v){ $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $$('main>section').forEach(s=>s.classList.toggle('hidden', s.id!=='v-'+v)); window.scrollTo(0,0); if(v==='imovel') renderImovel(); if(v==='cartao') renderCartao(); if(v==='apos') renderApos(); }
 const val = r => S.withPass ? r.total : (semP(r) ?? r.total);
 
 function findAtOrBefore(iso){ let f=null; for(const r of rows()) if(r.data<=iso) f=r; return f; }
@@ -961,6 +1009,117 @@ function detCartao(){
   $('#cTopT').textContent = CS.cat? `${CN(CS.cat)} · ${L.length} lançamentos` : 'Maiores lançamentos';
   $('#cTopX').classList.toggle('hidden', !CS.cat);
   $('#cTop').innerHTML = '<table><tr><th>Data</th><th>Lançamento</th><th></th><th style="text-align:right">Valor</th></tr>'+L.map(t=>`<tr><td class="num">${esc(t[0])}</td><td>${esc(t[1])}${t[6]>1?` <small style="color:var(--dim)">${t[5]}/${t[6]}</small>`:''}${CS.cat?'':`<br><small style="color:var(--dim)">${esc(t[4])}</small>`}</td><td><span class="badge" style="background:${PCOL[t[3]]}22;color:${PCOL[t[3]]}">${t[3]==='g'?'G':'D'}</span></td><td class="num" style="text-align:right">${brl(t[2])}</td></tr>`).join('')+'</table>';
+}
+
+/* ================= aposentadoria (rascunho) ================= */
+const AO_KEY='fin_apos_v1';
+const AO_ATIV = {previdencia:1,fgts:1,itau:1,nubank:1,tdIpca:1,avenue:1,espp:1,ibmStocks:1,bitcoin:1,passarim:0,lote:0,mariah:0,deborah:0};
+const AO_BOL_FORA = c => /fatura|cart[aã]o|cons[oó]rcio|financiamento|caixinha|loteplan/i.test(c);
+const AO_DEF = {idade:35, alvo:50, swr:4, real:4, infl:4.5, aporte:null, extra:0, renda:0, quem:'', base:12, ativ:{}, bol:{}};
+const AO_PREM = [
+  ['idade','Idade atual','anos'],['alvo','Idade-alvo para parar','anos'],
+  ['swr','Taxa de retirada','% a.a.'],['real','Juros real (acima da inflação)','% a.a.'],['infl','Inflação (IPCA)','% a.a.'],
+  ['aporte','Aporte mensal','R$/mês'],['extra','Outros gastos fora do cartão/boletos','R$/mês'],['renda','Outras rendas na aposentadoria (INSS, aluguel)','R$/mês']];
+function aoCfg(){ let c=null; try{ c=JSON.parse(localStorage.getItem(AO_KEY)); }catch(e){} return Object.assign(structuredClone(AO_DEF), c||{}); }
+function aoSave(c){ try{ localStorage.setItem(AO_KEY, JSON.stringify(c)); }catch(e){} }
+const aoAtivOn = (c,k) => c.ativ[k] ?? !!AO_ATIV[k];
+const aoBolOn = (c,b) => c.bol[b.id] ?? !AO_BOL_FORA(b.conta);
+const aoInv = (r,c) => Object.keys(AO_ATIV).filter(k=>aoAtivOn(c,k)).reduce((s,k)=>s+(r[k]||0),0);
+const fmtP = v => String(+(+v).toFixed(2)).replace('.',',');
+/* aporte estimado: variação do patrimônio que gera renda em 12 meses, tirando o rendimento esperado */
+function aoAporteEst(c){
+  const L=last(), d=new Date(L.data); d.setFullYear(d.getFullYear()-1);
+  const P=findAtOrBefore(d.toISOString().slice(0,10)); if(!P) return 0;
+  const v0=aoInv(P,c), v1=aoInv(L,c), r=(1+c.real/100)*(1+c.infl/100)-1;
+  return Math.max(0, Math.round((v1-v0-v0*r)/12/500)*500);
+}
+/* anos até chegar à meta (real), com aporte mensal; null se não chega em 60 anos */
+function aoAnos(pv, meta, aporte, real){
+  const i=Math.pow(1+real/100,1/12)-1; let v=pv;
+  for(let m=0;m<=720;m++){ if(v>=meta) return m/12; v=v*(1+i)+aporte; }
+  return null;
+}
+function aoGastos(c){
+  const q=c.quem, M=okM(), P=M.slice(-c.base);
+  const card = P.length ? P.reduce((s,m)=>s+diaCasa(m,q).dd,0)/P.length : 0;
+  const parte = b => !q ? 1 : b.resp==='Gus'? 1 : b.resp==='Deh'? 0 : 0.5;
+  const B=(S.data.boletos?.itens||[]);
+  const bol = B.filter(b=>aoBolOn(c,b)).reduce((s,b)=>s+(b.valor||0)*parte(b),0);
+  return {card, bol, extra:+c.extra||0, renda:+c.renda||0, meses:P, tot: card+bol+(+c.extra||0), liq: Math.max(0, card+bol+(+c.extra||0)-(+c.renda||0)), parte};
+}
+function bindApos(){
+  const c=aoCfg();
+  $('#aoPrem').innerHTML = AO_PREM.map(([k,l,u])=>`<div><label>${l} <span style="color:var(--dim)">(${u})</span></label><input class="num" id="ao_${k}" data-k="${k}" inputmode="decimal"></div>`).join('');
+  const fill=()=>{ const c=aoCfg(); for(const [k] of AO_PREM){ const v = k==='aporte' && c.aporte==null ? aoAporteEst(c) : c[k]; $('#ao_'+k).value = fmtIn(v); } };
+  fill();
+  $$('#aoPrem input').forEach(i=>i.addEventListener('input',()=>{ const c=aoCfg(), v=parseNum(i.value); c[i.dataset.k] = v==null? (i.dataset.k==='aporte'?null:AO_DEF[i.dataset.k]) : v; aoSave(c); renderApos(); }));
+  $('#aoReset').onclick=()=>{ localStorage.removeItem(AO_KEY); fill(); seg('#aoQuem',$('#aoQuem button')); seg('#aoBase',$('#aoBase button')); renderApos(); };
+  $$('#aoQuem button').forEach(b=>{ b.classList.toggle('on', b.dataset.q===c.quem); b.onclick=()=>{ const c=aoCfg(); c.quem=b.dataset.q; aoSave(c); seg('#aoQuem',b); renderApos(); }; });
+  $$('#aoBase button').forEach(b=>{ b.classList.toggle('on', +b.dataset.b===c.base); b.onclick=()=>{ const c=aoCfg(); c.base=+b.dataset.b; aoSave(c); seg('#aoBase',b); renderApos(); }; });
+  S.aoBound=true;
+}
+async function renderApos(){
+  if(!S.cart){ try { S.cart = await (await fetch('cartao.json?t='+Date.now(),{cache:'no-store'})).json(); } catch { $('#aoMeta').textContent='Não consegui carregar as faturas.'; return; } }
+  if(!S.aoBound) bindApos();
+  const c=aoCfg(), L=last(), G=aoGastos(c);
+  const aporte = c.aporte==null ? aoAporteEst(c) : c.aporte;
+  const inv = aoInv(L,c), swr=Math.max(c.swr,0.5)/100, anual=G.liq*12, meta=anual/swr;
+  const anosAlvo=Math.max(0,c.alvo-c.idade), fI=Math.pow(1+c.infl/100,anosAlvo);
+  const i=Math.pow(1+c.real/100,1/12)-1, n=anosAlvo*12;
+  const fv = inv*Math.pow(1+i,n) + (i? aporte*(Math.pow(1+i,n)-1)/i : aporte*n);
+  const precisa = n ? Math.max(0,(meta-inv*Math.pow(1+i,n)) * (i? i/(Math.pow(1+i,n)-1) : 1/n)) : null;
+  const anos = aoAnos(inv, meta, aporte, c.real), idadeOk = anos==null? null : c.idade+anos;
+  const pct0=inv/meta;
+  /* hero */
+  $('#aoMeta').textContent = brl0(meta);
+  $('#aoMetaSub').textContent = `${brl0(G.liq)}/mês × 12 ÷ ${fmtP(c.swr)}% de retirada = ${fmtP(1/swr)}× o gasto anual (em reais de hoje). Aos ${c.alvo} anos, com inflação de ${fmtP(c.infl)}% a.a., isso vira ${brl0(meta*fI)}.`;
+  $('#aoBadge').textContent = c.quem? 'só Gustavo' : 'família';
+  $('#aoPct').textContent = (pct0*100).toFixed(1).replace('.',',')+'%';
+  $('#aoPctL').textContent = `Patrimônio que gera renda hoje: ${brl0(inv)}`;
+  $('#aoBar').style.width = Math.min(100,pct0*100)+'%';
+  const chip=(t,v,s,k)=>`<div class="chip"><small>${t}</small><b class="num ${k||''}">${v}</b><span class="num" style="font-size:12px;color:var(--muted)">${s}</span></div>`;
+  $('#aoChips').innerHTML =
+    chip('Falta', brl0(Math.max(0,meta-inv)), pct0>=1?'meta batida':'em reais de hoje', pct0>=1?'up':'') +
+    chip('Renda que já sai hoje', brl0(inv*swr/12)+'/mês', fmtP(c.swr)+'% a.a. do patrimônio') +
+    chip('Chega lá', idadeOk==null? 'não chega' : (anos<0.05?'já':'aos '+Math.ceil(idadeOk)+' anos'), idadeOk==null? 'aporte insuficiente' : `em ~${fmtP(Math.ceil(anos*10)/10)} anos · ${brl0(aporte)}/mês`, idadeOk!=null && idadeOk<=c.alvo? 'up':'down');
+  /* gasto */
+  $('#aoGasto').textContent = brl0(G.liq);
+  const per = G.meses.length ? (G.meses.length>1? `${mesL(G.meses[0])} a ${mesL(G.meses[G.meses.length-1])}` : mesL(G.meses[0])) : '—';
+  $('#aoGastoSub').textContent = `Cartão (dia a dia) de ${per} + boletos do mês ${G.renda? '− outras rendas' : ''}`;
+  const li=(col,l,v)=>`<div><i style="background:${col}"></i><span>${l}</span><b class="num">${v}</b></div>`;
+  $('#aoGastoLeg').innerHTML = li('#fb923c','Cartão: dia a dia (média)',brl0(G.card)) + li('#22d3ee','Boletos marcados',brl0(G.bol)) +
+    (G.extra? li('#a78bfa','Outros gastos',brl0(G.extra)) : '') + (G.renda? li('#34d399','Outras rendas','− '+brl0(G.renda)) : '');
+  /* stats + projeção */
+  $('#aoProjB').textContent = `juros real ${fmtP(c.real)}% · aporte ${brl0(aporte)}/mês`+(c.aporte==null?' (estimado)':'');
+  $('#aoStats').innerHTML = `<div><small>Aos ${c.alvo} anos você teria</small><b class="num ${fv>=meta?'up':'down'}">${brl0(fv)}</b></div>`+
+    `<div><small>Renda que isso paga</small><b class="num">${brl0(fv*swr/12)}/mês</b></div>`+
+    `<div><small>Aporte para chegar aos ${c.alvo}</small><b class="num">${precisa==null?'—':brl0(precisa)+'/mês'}</b></div>`+
+    `<div><small>Meta em reais de ${new Date().getFullYear()+anosAlvo}</small><b class="num">${brl0(meta*fI)}</b></div>`;
+  const ageMax=Math.max(c.alvo, idadeOk? Math.ceil(idadeOk) : c.alvo)+5, labs=[], pts=[], mt=[], lim=Math.min(ageMax, c.idade+60);
+  let v=inv; for(let a=c.idade; a<=lim; a++){ labs.push(a); pts.push(Math.round(v)); mt.push(Math.round(meta)); for(let k=0;k<12;k++) v=v*(1+i)+aporte; }
+  const ctx=$('#cApos').getContext('2d');
+  mk('cApos',{type:'line',data:{labels:labs,datasets:[
+    {label:'Patrimônio que gera renda (projeção, R$ de hoje)',data:pts,borderColor:'#34d399',backgroundColor:grad(ctx,'#34d399'),fill:true,tension:.25,pointRadius:labs.map(a=>a===c.alvo?4:0),pointBackgroundColor:'#34d399',borderWidth:2.2},
+    {label:'Meta',data:mt,borderColor:'#fbbf24',borderDash:[6,4],pointRadius:0,borderWidth:1.6,fill:false}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{labels:{usePointStyle:true,boxWidth:8,font:{size:MOB()?10.5:12}}},tooltip:{callbacks:{title:x=>x[0].label+' anos',label:x=>` ${x.dataset.label}: ${brl0(x.raw)}`}}},
+      scales:{x:{ticks:{maxTicksLimit:MOB()?6:14,maxRotation:0,callback:(_,k)=>labs[k]},grid:{display:false}},y:yMoney}}});
+  /* ativos */
+  const AL={...Object.fromEntries(ASSETS.map(a=>[a.k,a.l]))};
+  $('#aoAtiv').innerHTML = Object.keys(AO_ATIV).map(k=>`<label class="aoli"><input type="checkbox" data-a="${k}" ${aoAtivOn(c,k)?'checked':''}><span>${esc(AL[k]||k)}</span><b class="num">${brl0(L[k]||0)}</b></label>`).join('');
+  $('#aoAtivB').textContent = brl0(inv);
+  $$('#aoAtiv input').forEach(x=>x.onchange=()=>{ const c=aoCfg(); c.ativ[x.dataset.a]=x.checked; aoSave(c); renderApos(); });
+  /* boletos */
+  const B=S.data.boletos?.itens||[];
+  $('#aoBol').innerHTML = B.length? B.map(b=>{ const p=G.parte(b); return `<label class="aoli${p?'':' off'}"><input type="checkbox" data-b="${esc(b.id)}" ${aoBolOn(c,b)?'checked':''}><span>${esc(b.conta)} <small style="color:var(--dim)">${esc(b.resp)}${c.quem&&p===0.5?' · 50%':''}</small></span><b class="num">${brl0((b.valor||0)*p)}</b></label>`; }).join('') : '<p class="note">Sem boletos cadastrados.</p>';
+  $('#aoBolB').textContent = brl0(G.bol)+'/mês';
+  $$('#aoBol input').forEach(x=>x.onchange=()=>{ const c=aoCfg(); c.bol[x.dataset.b]=x.checked; aoSave(c); renderApos(); });
+  /* sensibilidade */
+  const gs=[0.8,1,1.2].map(f=>G.liq*f), ws=[3,3.5,4,5];
+  const cell=(g,w)=>{ const m=g*12/(w/100), a=aoAnos(inv,m,aporte,c.real); const ok=a!=null && c.idade+a<=c.alvo;
+    return `<td class="num r" style="${g===G.liq&&w===c.swr?'background:rgba(251,191,36,.08)':''}">${cmp(m)}<br><small class="${a==null?'down':ok?'up':'down'}">${a==null?'não chega':a<0.05?'já':'aos '+Math.ceil(c.idade+a)}</small></td>`; };
+  $('#aoSens').innerHTML = `<tr><th>Retirada</th>${gs.map((g,k)=>`<th class="r">${brl0(g)}/mês${k===1?' (atual)':''}</th>`).join('')}</tr>`+
+    ws.map(w=>`<tr><td>${fmtP(w)}% a.a. <small style="color:var(--dim)">(${fmtP(100/w)}×)</small></td>${gs.map(g=>cell(g,w)).join('')}</tr>`).join('');
 }
 
 /* ================= form ================= */
