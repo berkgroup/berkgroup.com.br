@@ -134,7 +134,7 @@ function render(E){
   $('#cotas').innerHTML=C.map(c=>{
     const r=atual?.resultados?.[c.cota];
     const st=c.contempladaEm?`<span class="tag win">🎉 Contemplada</span>`
-      : r==='aguardando'&&dado?`<span class="tag ok">✓ Lance dado</span>`:`<span class="tag wait">Pendente</span>`;
+      : r==='aguardando'&&dado?`<span class="tag ok">✓ Lance dado</span>`:r==='nao'&&dado?`<span class="tag">Não contemplada</span>`:`<span class="tag wait">Pendente</span>`;
     return `<div class="card cota"><div class="bar" style="background:${COR[c.membro]||'#8a95b3'}"></div>
       <h3>${esc(c.membro)}</h3><div class="gc num">Grupo ${c.grupo} · Cota ${c.cota}</div>
       <div class="st">
