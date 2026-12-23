@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-23",
   "estrategias": [
     {
       "id": "imovel",
@@ -20,7 +20,7 @@
       "meses": [
         {"mes": "2026-12", "lanceDadoEm": "2026-12-07",
          "mensagem": "Galera, lances de dezembro já dados nas 4 cartas. Agora é torcer na Loteria Federal 🍀",
-         "resultados": {"4381": "aguardando", "3170": "aguardando", "4135": "aguardando", "3813": "aguardando"}}
+         "resultados": {"4381": "nao", "3170": "nao", "4135": "nao", "3813": "nao"}}
       ]
     },
     {
@@ -40,7 +40,7 @@
       "meses": [
         {"mes": "2026-12", "lanceDadoEm": "2026-12-07",
          "mensagem": "Lances de dezembro dados nas 2 cartas de auto 🚗",
-         "resultados": {"458": "aguardando", "1405": "aguardando"}}
+         "resultados": {"458": "nao", "1405": "nao"}}
       ]
     }
   ]
