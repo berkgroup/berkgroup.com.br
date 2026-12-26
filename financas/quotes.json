@@ -1,15 +1,15 @@
 {
- "updatedAt": "2026-12-25T23:31:29.121244+00:00",
+ "updatedAt": "2026-12-26T04:39:25.320009+00:00",
  "ibm": {
   "price": 284.53,
   "prevClose": 280.08
  },
  "usdbrl": {
-  "price": 5.6436,
+  "price": 5.6487,
   "prevClose": 5.642
  },
  "btcusd": {
-  "price": 49843.62,
-  "prevClose": 49192.812
+  "price": 48932.21,
+  "prevClose": 49857.883
  }
 }
