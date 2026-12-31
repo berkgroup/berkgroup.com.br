@@ -200,9 +200,23 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
 .dlt{font-size:11px;margin-left:6px}
 .aoli{display:flex;align-items:center;gap:10px;margin:0;padding:8px 4px;border-bottom:1px solid rgba(36,48,79,.55);font-size:13.5px;color:var(--text);cursor:pointer}.aoli:last-child{border-bottom:0}
 .aoli input{width:16px;height:16px;flex:none;accent-color:#34d399;padding:0}.aoli span{flex:1}.aoli.off{opacity:.55}
+#gate{position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+#gate form{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:28px 24px}
+#gate h1{font-size:20px;margin-bottom:4px} #gate p{color:var(--muted);font-size:14px;margin-bottom:18px}
+#gate input[type=password]{width:100%;font-size:16px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text)}
+#gate label.lem{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:14px;margin:14px 0}
+#gate button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--acc);color:#06281c;font-weight:700;font-size:15px;cursor:pointer}
+#gate button:disabled{opacity:.6} #gate .er{color:var(--neg);font-size:14px;min-height:20px;margin-top:10px}
+body.locked{overflow:hidden} body.locked>*:not(#gate){visibility:hidden}
 </style>
 </head>
-<body>
+<body class="locked">
+<div id="gate"><form id="gForm">
+  <h1>Finanças</h1><p>Digite a senha para entrar.</p>
+  <input type="password" id="gPw" aria-label="Senha" autocomplete="current-password" autofocus>
+  <label class="lem"><input type="checkbox" id="gLem"> Lembrar neste aparelho</label>
+  <button id="gBtn">Entrar</button><div class="er" id="gErr" role="alert"></div>
+</form></div>
 
 <!-- APP -->
 <div id="app">
@@ -474,6 +488,7 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
       <div class="row">
         <button class="btn btn-g btn-sm" id="expJson">Baixar backup (JSON)</button>
         <button class="btn btn-g btn-sm" id="expCsv">Baixar histórico (CSV)</button>
+        <button class="btn btn-g btn-sm" onclick="sair()">Sair (pedir a senha de novo)</button>
       </div>
       <p class="note" style="margin-top:16px" id="metaInfo"></p>
     </div>
@@ -486,8 +501,8 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
 
 <script>
 /* ================= config ================= */
-const DATA_FILE = 'data.json';   // cópia no GitHub (sincronizada por Action)
-const API_URL = 'https://script.google.com/macros/s/AKfycbzdWDSKGKwYgGNLKMvMPCXWG6gxARE9Y9epTjCck3XyhzD0OhWa5j2OZLCzdvXra81x/exec';   // Apps Script: lê/grava os dados
+const DATA_FILE = 'data.enc.json';   // cópia criptografada no GitHub (sincronizada por Action)
+let API_URL = null;                  // vem do cofre.json, só abre com a senha
 const QUOTES_FILE = 'quotes.json';
 
 const ASSETS = [
@@ -560,21 +575,54 @@ const rows = () => { const P=S.data.patrimonio;
   return P; };
 const last = () => rows()[rows().length-1];
 
+/* ================= senha =================
+   A senha gera a chave (PBKDF2) que abre o cofre.json (endereço da planilha) e os arquivos *.enc.json. */
+const unB64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
+const KEY_LS = 'fin.key';
+let KEY = null;
+const abrir = async (k,o) => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unB64(o.iv)}, k, unB64(o.ct))));
+const getEnc = async f => { const r=await fetch(f+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok) throw new Error(f); return abrir(KEY, await r.json()); };
+const impKey = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', true, ['encrypt','decrypt']);
+async function saveCache(d){ try {   // cópia local também fica criptografada
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  localStorage.setItem('fin.cache2', JSON.stringify({iv:toB64(iv), ct:toB64(await crypto.subtle.encrypt({name:'AES-GCM',iv}, KEY, te.encode(JSON.stringify(d))))}));
+} catch {} }
+function sair(){ localStorage.removeItem(KEY_LS); sessionStorage.removeItem(KEY_LS); location.reload(); }
+(async function gate(){
+  localStorage.removeItem('fin.cache');   // cópia antiga, sem criptografia
+  let cofre=null;
+  const getCofre = async () => cofre ??= await (await fetch('cofre.json?t='+Date.now(),{cache:'no-store'})).json();
+  const entrar = async k => { API_URL=(await abrir(k, await getCofre())).api; KEY=k; $('#gate').remove(); document.body.classList.remove('locked'); load(); };
+  const salva = sessionStorage.getItem(KEY_LS) || localStorage.getItem(KEY_LS);
+  if(salva) try { await entrar(await impKey(unB64(salva))); return; } catch(e){ if(e.name==='OperationError'){ sessionStorage.removeItem(KEY_LS); localStorage.removeItem(KEY_LS); } }
+  $('#gForm').onsubmit = async e => {
+    e.preventDefault(); const b=$('#gBtn'); b.disabled=true; $('#gErr').textContent='';
+    try {
+      const c = await getCofre();
+      const base = await crypto.subtle.importKey('raw', te.encode($('#gPw').value), 'PBKDF2', false, ['deriveBits']);
+      const raw = await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unB64(c.salt),iterations:c.iter}, base, 256);
+      const lem = $('#gLem').checked;
+      await entrar(await impKey(raw));
+      (lem?localStorage:sessionStorage).setItem(KEY_LS, toB64(raw));
+    } catch(err){ $('#gErr').textContent = err.name==='OperationError' ? 'Senha incorreta.' : 'Não consegui abrir agora. Tente de novo.'; b.disabled=false; $('#gPw').select(); }
+  };
+})();
+
 /* ================= load ================= */
-(async function load(){
+async function load(){
   let api=null;
   try { const r = await fetch(API_URL, {cache:'no-store'}); if(r.ok) api = await r.json(); } catch {}
-  if(api?.patrimonio){ S.data=api; localStorage.setItem('fin.cache', JSON.stringify(api)); }
+  if(api?.patrimonio){ S.data=api; saveCache(api); }
   else {
-    try { const r = await fetch(DATA_FILE+'?t='+Date.now(), {cache:'no-store'}); if(r.ok) S.data = await r.json(); } catch {}
-    if(!S.data) try { S.data = JSON.parse(localStorage.getItem('fin.cache')||'null'); } catch {}
+    try { S.data = await getEnc(DATA_FILE); } catch {}
+    if(!S.data) try { S.data = await abrir(KEY, JSON.parse(localStorage.getItem('fin.cache2'))); } catch {}
     S.offline = true;
   }
   if(!S.data){ document.querySelector('main').innerHTML='<div class="card">Não consegui carregar os dados.</div>'; return; }
   S.data.boletos ??= {mes:new Date().toISOString().slice(0,7), itens:[], historico:[]};
   boot();
   if(S.offline) toast('Planilha indisponível agora: mostrando a última cópia. Salvar não vai funcionar.', true);
-})();
+}
 
 /* ================= salvar (planilha via Apps Script) ================= */
 let saveTimer=null;
@@ -584,7 +632,7 @@ async function api(body, msg){
     const r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
     const j = await r.json();
     if(!j.ok) throw new Error(j.error||'erro');
-    S.data = j.estado; localStorage.setItem('fin.cache', JSON.stringify(S.data));
+    S.data = j.estado; saveCache(S.data);
     toast('✓ '+(msg||'Salvo na planilha'));
     renderOverview(); renderHistory(); renderBoletos(); renderConfig();
     return true;
@@ -896,7 +944,7 @@ function diaCasa(m, q){ const o=catTot(m,q); let dd=0, cs=0, co=0; for(const [c,
 function parcelas(m){ const sch={}; for(const t of S.cart.detalhes[m]?.tx||[]){ const [,,v,,c,k,n]=t; if(!(n>k)) continue; for(let j=1;j<=n-k;j++){ const mm=addM(m,j); sch[mm]??={casa:0,cons:0,outros:0}; sch[mm][isCasa(c)?'casa':isCons(c)?'cons':'outros']+=v; } } return sch; }
 
 async function renderCartao(){
-  if(!S.cart){ try { S.cart = await (await fetch('cartao.json?t='+Date.now(),{cache:'no-store'})).json(); } catch { $('#cStats').innerHTML='<div class="card">Não consegui carregar as faturas.</div>'; return; } }
+  if(!S.cart){ try { S.cart = await getEnc('cartao.enc.json'); } catch { $('#cStats').innerHTML='<div class="card">Não consegui carregar as faturas.</div>'; return; } }
   const C=S.cart, P=C.pessoas, F=C.faturas.slice().sort((a,b)=>a.mes<b.mes?-1:1);
   const ok=F.filter(f=>f.total!=null), U=ok[ok.length-1], A=ok[ok.length-2];
   const u12=ok.slice(-12).map(f=>f.total), med=u12.reduce((a,b)=>a+b,0)/u12.length;
@@ -1059,7 +1107,7 @@ function bindApos(){
   S.aoBound=true;
 }
 async function renderApos(){
-  if(!S.cart){ try { S.cart = await (await fetch('cartao.json?t='+Date.now(),{cache:'no-store'})).json(); } catch { $('#aoMeta').textContent='Não consegui carregar as faturas.'; return; } }
+  if(!S.cart){ try { S.cart = await getEnc('cartao.enc.json'); } catch { $('#aoMeta').textContent='Não consegui carregar as faturas.'; return; } }
   if(!S.aoBound) bindApos();
   const c=aoCfg(), L=last(), G=aoGastos(c);
   const aporte = c.aporte==null ? aoAporteEst(c) : c.aporte;
