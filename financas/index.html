@@ -321,7 +321,7 @@ body.locked{overflow:hidden} body.locked>*:not(#gate){visibility:hidden}
     <div class="row" id="ivInc" style="margin-bottom:12px"></div>
     <div class="ch lg"><canvas id="cIvAloc"></canvas></div>
     <div class="tscroll" style="margin-top:14px"><table id="ivAno"></table></div>
-    <p class="note" style="margin-top:12px">Imóvel, lote, Mariah, Caixinha Deborah e a carta de consórcio de 2025 ficam fora. <b>Sem detalhe</b> são valores antigos que a planilha soma no total sem dizer onde estavam (fundos, CDB e poupança do Itaú) e a coluna Bitcoin de antes de set/2025, que tem valores parados por meses e não acompanha a cotação.</p>
+    <p class="note" style="margin-top:12px">Imóvel, lote, Mariah, Caixinha Deborah e a carta de consórcio de 2025 ficam fora. <b>Sem detalhe</b> são valores antigos que a planilha soma no total sem dizer onde estavam (fundos, CDB e poupança do Itaú) e a coluna Bitcoin em 2024. Até 2023, essa coluna era renda fixa do Nubank e entra como renda fixa.</p>
   </div>
 
   <div class="card mb"><h3><span>Retorno por ano</span><span class="badge">em reais</span></h3>
@@ -984,7 +984,7 @@ function chartStack(){
 
 /* ================= investimentos x CDI =================
    indices.json (Action de cotações): CDI acumulado e preços diários, só dados públicos. */
-const BTC_INI='2025-09-26';   // antes disso a coluna Bitcoin não era Bitcoin a mercado
+const BTC_INI='2025-09-26';   // início dos aportes em Bitcoin; antes a coluna guardava outra coisa
 const IVC = {   // ordem = pilha do gráfico
   rf:{l:'Renda fixa', col:'#22d3ee'}, prev:{l:'Previdência', col:'#a78bfa'}, fgts:{l:'FGTS', col:'#fbbf24'}, res:{l:'Reserva Passarim', col:'#f472b6'},
   out:{l:'Sem detalhe', col:'#64748b'}, br:{l:'Ações Brasil', col:'#60a5fa'}, ext:{l:'EUA e exterior', col:'#34d399'}, btc:{l:'Bitcoin', col:'#fb923c'} };
@@ -996,8 +996,9 @@ function ivAt(k, iso){ const D=IV.ix.datas; let a=0,b=D.length-1; while(a<b){ co
 function ivMix(r){   // divide uma quinzena pelas classes
   const g=k=>r[k]||0, btc=r.data>=BTC_INI ? g('bitcoin') : 0;
   const resto=(r.semPassarim??r.total)-ASSETS.filter(a=>!PASS.has(a.k)).reduce((s,a)=>s+g(a.k),0), sobra=resto>5?resto:0;
-  const o={rf:g('itau')+g('nubank')+g('tdIpca'), prev:g('previdencia'), fgts:g('fgts'), res:g('passarim'),
-    out:g('bitcoin')-btc, br:0, ext:g('avenue')+g('espp')+g('ibmStocks'), btc};
+  const nuRF=r.data<'2024' ? g('bitcoin') : 0;   // até 2023 essa coluna era renda fixa do Nubank
+  const o={rf:g('itau')+g('nubank')+g('tdIpca')+nuRF, prev:g('previdencia'), fgts:g('fgts'), res:g('passarim'),
+    out:g('bitcoin')-btc-nuRF, br:0, ext:g('avenue')+g('espp')+g('ibmStocks'), btc};
   if(r.data<'2023') o.out+=sobra; else if(r.data>=BTC_INI) o.br+=sobra;   // 2025: carta de consórcio fica fora
   return o;
 }
