@@ -321,7 +321,7 @@ body.locked{overflow:hidden} body.locked>*:not(#gate){visibility:hidden}
     <div class="row" id="ivInc" style="margin-bottom:12px"></div>
     <div class="ch lg"><canvas id="cIvAloc"></canvas></div>
     <div class="tscroll" style="margin-top:14px"><table id="ivAno"></table></div>
-    <p class="note" style="margin-top:12px">Imóvel, lote, Mariah, Caixinha Deborah e a carta de consórcio de 2025 ficam fora. <b>Sem detalhe</b> são valores antigos que a planilha soma no total sem dizer onde estavam (fundos, CDB e poupança do Itaú) e a coluna Bitcoin em 2024. Até 2023, essa coluna era renda fixa do Nubank e entra como renda fixa.</p>
+    <p class="note" style="margin-top:12px">Imóvel, lote, Mariah, Caixinha Deborah e a carta de consórcio de 2025 ficam fora. Renda fixa inclui os fundos, CDB e poupança antigos do Itaú (até 2022) e o que ficava na coluna Bitcoin até 2023, que era Nubank. O dólar no Nubank, de abril a julho de 2024, entra em EUA e exterior.</p>
   </div>
 
   <div class="card mb"><h3><span>Retorno por ano</span><span class="badge">em reais</span></h3>
@@ -987,7 +987,7 @@ function chartStack(){
 const BTC_INI='2025-09-26';   // início dos aportes em Bitcoin; antes a coluna guardava outra coisa
 const IVC = {   // ordem = pilha do gráfico
   rf:{l:'Renda fixa', col:'#22d3ee'}, prev:{l:'Previdência', col:'#a78bfa'}, fgts:{l:'FGTS', col:'#fbbf24'}, res:{l:'Reserva Passarim', col:'#f472b6'},
-  out:{l:'Sem detalhe', col:'#64748b'}, br:{l:'Ações Brasil', col:'#60a5fa'}, ext:{l:'EUA e exterior', col:'#34d399'}, btc:{l:'Bitcoin', col:'#fb923c'} };
+  br:{l:'Ações Brasil', col:'#60a5fa'}, ext:{l:'EUA e exterior', col:'#34d399'}, btc:{l:'Bitcoin', col:'#fb923c'} };
 const IVK = { rv:'Tudo', ibm:'IBM', ave:'Avenue', btc:'Bitcoin', td:'Tesouro IPCA+' };
 const IV = { ix:null, cls:'rv', range:0, inc:{prev:true, fgts:true, res:false}, W:null };
 const p1 = v => v==null||!isFinite(v) ? '—' : (v*100).toFixed(1).replace('.',',')+'%';
@@ -998,8 +998,9 @@ function ivMix(r){   // divide uma quinzena pelas classes
   const resto=(r.semPassarim??r.total)-ASSETS.filter(a=>!PASS.has(a.k)).reduce((s,a)=>s+g(a.k),0), sobra=resto>5?resto:0;
   const nuRF=r.data<'2024' ? g('bitcoin') : 0;   // até 2023 essa coluna era renda fixa do Nubank
   const o={rf:g('itau')+g('nubank')+g('tdIpca')+nuRF, prev:g('previdencia'), fgts:g('fgts'), res:g('passarim'),
-    out:g('bitcoin')-btc-nuRF, br:0, ext:g('avenue')+g('espp')+g('ibmStocks'), btc};
-  if(r.data<'2023') o.out+=sobra; else if(r.data>=BTC_INI) o.br+=sobra;   // 2025: carta de consórcio fica fora
+    br:0, ext:g('avenue')+g('espp')+g('ibmStocks')+(g('bitcoin')-btc-nuRF), btc};   // em 2024 a coluna era dólar no Nubank
+  if(r.data<'2023') o.rf+=sobra;   // fundos, CDB e poupança antigos do Itaú
+  else if(r.data>=BTC_INI) o.br+=sobra;   // 2025: carta de consórcio fica fora
   return o;
 }
 const ivKeys = () => Object.keys(IVC).filter(k=>IV.inc[k]!==false);
@@ -1088,7 +1089,7 @@ function ivAloc(){
     scales:{x:{ticks:{maxTicksLimit:MOB()?4:8,maxRotation:0},grid:{display:false}},y:{stacked:true,min:0,max:1,ticks:{callback:v=>Math.round(v*100)+'%'},grid:{color:'rgba(36,48,79,.5)'}}}}});
   const Y=yearEnds().reverse();
   $('#ivAno').innerHTML=`<tr><th>Fim do ano</th>${K.map(k=>`<th class="r">${IVC[k].l}</th>`).join('')}<th class="r">Renda variável</th></tr>`
-    +Y.map(([y,r])=>{ const m=sh(r), f=k=>m[K.indexOf(k)]||0; return `<tr><td>${y}</td>${m.map(v=>`<td class="r num">${v?p1(v):'—'}</td>`).join('')}<td class="r num">${f('out')>0?'<span style="color:var(--dim)">sem detalhe</span>':`<b>${p1(f('br')+f('ext')+f('btc'))}</b>`}</td></tr>`; }).join('');
+    +Y.map(([y,r])=>{ const m=sh(r), f=k=>m[K.indexOf(k)]||0; return `<tr><td>${y}</td>${m.map(v=>`<td class="r num">${v?p1(v):'—'}</td>`).join('')}<td class="r num"><b>${p1(f('br')+f('ext')+f('btc'))}</b></td></tr>`; }).join('');
 }
 function ivRet(){
   const R=rows(), W=IV.W, Y={};
