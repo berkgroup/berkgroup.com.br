@@ -213,6 +213,8 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
 .olho .risco{display:none}body.oculto .olho .risco{display:inline}body.oculto .olho{color:var(--acc2)}
 .card h3 .olho{margin:-8px 0 -8px 2px;vertical-align:middle}
 body.oculto :is(.fa,#f_passarimMercado,#f_passarimSaldo,#f_obs,#prVal,#ao_aporte,#ao_extra,#ao_renda,#b_valor,#b_obs){-webkit-text-security:disc}
+.ivck{display:inline-flex;align-items:center;gap:7px;margin:0;font-size:13px;color:var(--text);cursor:pointer}.ivck input{width:16px;height:16px;padding:0;accent-color:#34d399}
+@media(max-width:640px){nav button{padding:6px 0;font-size:9.5px}#ivChips{grid-template-columns:1fr 1fr}#ivCls{display:flex;width:100%}#ivCls button{flex:1;padding:6px 2px;font-size:11px}}
 body.locked{overflow:hidden} body.locked>*:not(#gate){visibility:hidden}
 </style>
 </head>
@@ -229,11 +231,12 @@ body.locked{overflow:hidden} body.locked>*:not(#gate){visibility:hidden}
 <header><div class="hwrap">
   <div class="logo"><i>₿</i><span>Finanças</span></div>
   <nav id="nav">
-    <button data-v="overview" class="on"><i>📊</i><span>Visão geral</span></button>
+    <button data-v="overview" class="on"><i>📊</i><span class="nl">Visão geral</span><span class="ns">Geral</span></button>
+    <button data-v="invest"><i>📈</i><span class="nl">Investimentos</span><span class="ns">Investir</span></button>
     <button data-v="imovel"><i>🏠</i><span>Imóvel</span></button>
     <button data-v="cartao"><i>💳</i><span>Cartão</span></button>
-    <button data-v="apos"><i>🏖️</i><span class="nl">Aposentadoria</span><span class="ns">Aposentar</span></button>
-    <button data-v="form"><i>➕</i><span>Nova quinzena</span></button>
+    <button data-v="apos"><i>🏖️</i><span class="nl">Aposentadoria</span><span class="ns">Aposent.</span></button>
+    <button data-v="form"><i>➕</i><span class="nl">Nova quinzena</span><span class="ns">Nova</span></button>
     <button data-v="history"><i>🗂️</i><span>Histórico</span></button>
     <button data-v="boletos"><i>🧾</i><span>Boletos</span></button>
     <button data-v="config"><i>⚙️</i><span>Ajustes</span></button>
@@ -290,6 +293,41 @@ body.locked{overflow:hidden} body.locked>*:not(#gate){visibility:hidden}
     <div class="card"><h3>Composição ao longo do tempo</h3><div class="ch sm"><canvas id="cStack"></canvas></div></div>
   </div>
 
+</section>
+
+<!-- INVESTIMENTOS -->
+<section id="v-invest" class="hidden">
+  <div class="grid g-hero mb">
+    <div class="card hero">
+      <h3><span>Renda variável versus CDI</span><span class="badge" id="ivBadge">—</span></h3>
+      <div class="big num" id="ivDif">—</div>
+      <div class="sub" id="ivSub">—</div>
+      <div class="chips" id="ivChips"></div>
+    </div>
+    <div class="card"><h3><span>Onde você está hoje</span><span class="num badge" id="ivTot">—</span></h3>
+      <div class="legend" id="ivLeg"></div>
+    </div>
+  </div>
+
+  <div class="card mb"><h3><span>Seu dinheiro x o mesmo dinheiro no CDI</span>
+      <div class="seg" id="ivCls"></div></h3>
+    <div class="ch lg"><canvas id="cIvCdi"></canvas></div>
+    <div class="tscroll" style="margin-top:14px"><table id="ivTab"></table></div>
+    <p class="note" style="margin-top:12px">A planilha não guarda cada aporte. Eles são estimados pela quantidade: valor registrado ÷ cotação do dia. Se a quantidade subiu, foi compra; se caiu, foi venda. O mesmo valor, no mesmo dia, entra ou sai de uma conta que rende 100% do CDI. Sem impostos nem dividendos. Quando a Avenue começou, em jun/2026, a venda de IBM entra pelo valor que chegou lá. A Avenue inclui o TFLO, que é renda fixa em dólar. No Tesouro IPCA+, a conta considera só o primeiro valor registrado, sem aportes depois.</p>
+  </div>
+
+  <div class="card mb"><h3><span>Como a carteira foi mudando</span>
+      <div class="seg" id="ivRange"><button data-r="3">3A</button><button data-r="5">5A</button><button data-r="0" class="on">Tudo</button></div></h3>
+    <div class="row" id="ivInc" style="margin-bottom:12px"></div>
+    <div class="ch lg"><canvas id="cIvAloc"></canvas></div>
+    <div class="tscroll" style="margin-top:14px"><table id="ivAno"></table></div>
+    <p class="note" style="margin-top:12px">Imóvel, lote, Mariah, Caixinha Deborah e a carta de consórcio de 2025 ficam fora. <b>Sem detalhe</b> são valores antigos que a planilha soma no total sem dizer onde estavam (fundos, CDB e poupança do Itaú) e a coluna Bitcoin de antes de set/2025, que tem valores parados por meses e não acompanha a cotação.</p>
+  </div>
+
+  <div class="card mb"><h3><span>Retorno por ano</span><span class="badge">em reais</span></h3>
+    <div class="tscroll"><table id="ivRet"></table></div>
+    <p class="note" style="margin-top:12px">Os retornos descontam o efeito dos aportes. Em ano incompleto, todas as colunas usam o mesmo período. <b>Carteira toda</b> é estimativa: Itaú e Nubank entram como 100% do CDI, e previdência e FGTS ficam fora, porque a planilha não separa rendimento de depósito. Verde e vermelho mostram se ganhou ou perdeu do CDI.</p>
+  </div>
 </section>
 
 <!-- IMÓVEL -->
@@ -643,7 +681,7 @@ async function api(body, msg){
     if(!j.ok) throw new Error(j.error||'erro');
     S.data = j.estado; saveCache(S.data);
     toast('✓ '+(msg||'Salvo na planilha'));
-    renderOverview(); renderHistory(); renderBoletos(); renderConfig();
+    renderOverview(); renderHistory(); renderBoletos(); renderConfig(); if(!$('#v-invest').classList.contains('hidden')) renderInvest();
     return true;
   } catch(err){ toast('Não salvou na planilha: '+err.message, true); return false; }
 }
@@ -719,7 +757,7 @@ function alternaOlho(){
   show($('#nav button.on').dataset.v); scrollTo(0,y);   // redesenha a aba aberta
 }
 function seg(sel,b){ $$(sel+' button').forEach(x=>x.classList.toggle('on',x===b)); }
-function show(v){ $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $$('main>section').forEach(s=>s.classList.toggle('hidden', s.id!=='v-'+v)); window.scrollTo(0,0); if(v==='imovel') renderImovel(); if(v==='cartao') renderCartao(); if(v==='apos') renderApos(); }
+function show(v){ $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $$('main>section').forEach(s=>s.classList.toggle('hidden', s.id!=='v-'+v)); window.scrollTo(0,0); if(v==='invest') renderInvest(); if(v==='imovel') renderImovel(); if(v==='cartao') renderCartao(); if(v==='apos') renderApos(); }
 const val = r => S.withPass ? r.total : (semP(r) ?? r.total);
 
 function findAtOrBefore(iso){ let f=null; for(const r of rows()) if(r.data<=iso) f=r; return f; }
@@ -942,6 +980,124 @@ function chartStack(){
   mk('cStack',{type:'line',data:{labels:R.map(r=>dBR(r.data)),datasets:keys.map(k=>({label:CATS[k].l,data:R.map(r=>catTotals(r)[k]||0),backgroundColor:CATS[k].col+'aa',borderColor:CATS[k].col,borderWidth:1,fill:true,pointRadius:0,tension:.25}))},
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7,font:{size:11}}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`}}},
     scales:{x:{ticks:{maxTicksLimit:MOB()?4:6,maxRotation:0},grid:{display:false}},y:{...yMoney,stacked:true}}}});
+}
+
+/* ================= investimentos x CDI =================
+   indices.json (Action de cotações): CDI acumulado e preços diários, só dados públicos. */
+const BTC_INI='2025-09-26';   // antes disso a coluna Bitcoin não era Bitcoin a mercado
+const IVC = {   // ordem = pilha do gráfico
+  rf:{l:'Renda fixa', col:'#22d3ee'}, prev:{l:'Previdência', col:'#a78bfa'}, fgts:{l:'FGTS', col:'#fbbf24'}, res:{l:'Reserva Passarim', col:'#f472b6'},
+  out:{l:'Sem detalhe', col:'#64748b'}, br:{l:'Ações Brasil', col:'#60a5fa'}, ext:{l:'EUA e exterior', col:'#34d399'}, btc:{l:'Bitcoin', col:'#fb923c'} };
+const IVK = { rv:'Tudo', ibm:'IBM', ave:'Avenue', btc:'Bitcoin', td:'Tesouro IPCA+' };
+const IV = { ix:null, cls:'rv', range:0, inc:{prev:true, fgts:true, res:false}, W:null };
+const p1 = v => v==null||!isFinite(v) ? '—' : (v*100).toFixed(1).replace('.',',')+'%';
+const p1s = v => v==null||!isFinite(v) ? '—' : (v>=0?'+':'−')+p1(Math.abs(v));
+function ivAt(k, iso){ const D=IV.ix.datas; let a=0,b=D.length-1; while(a<b){ const m=(a+b+1)>>1; if(D[m]<=iso) a=m; else b=m-1; } return IV.ix[k][a]; }
+function ivMix(r){   // divide uma quinzena pelas classes
+  const g=k=>r[k]||0, btc=r.data>=BTC_INI ? g('bitcoin') : 0;
+  const resto=(r.semPassarim??r.total)-ASSETS.filter(a=>!PASS.has(a.k)).reduce((s,a)=>s+g(a.k),0), sobra=resto>5?resto:0;
+  const o={rf:g('itau')+g('nubank')+g('tdIpca'), prev:g('previdencia'), fgts:g('fgts'), res:g('passarim'),
+    out:g('bitcoin')-btc, br:0, ext:g('avenue')+g('espp')+g('ibmStocks'), btc};
+  if(r.data<'2023') o.out+=sobra; else if(r.data>=BTC_INI) o.br+=sobra;   // 2025: carta de consórcio fica fora
+  return o;
+}
+const ivKeys = () => Object.keys(IVC).filter(k=>IV.inc[k]!==false);
+function ivPreco(c, r){
+  const usd=r.dolar||ivAt('usd',r.data), q=(k,f)=>r[f]||ivAt(k,r.data);
+  if(c==='ibm') return q('ibm','ibmUsd')*usd;
+  if(c==='btc') return q('btc','btcUsd')*usd;
+  const mix=S.data.avenueMix||{}; let s=0;   // cesta atual da Avenue
+  for(const a of STOCKS()) if(mix[a.key] && IV.ix[lk(a)]) s+=mix[a.key]*q(lk(a),a.key);
+  return (s||q('vt','vtUsd'))*usd;
+}
+const ivVal = {ibm:r=>(r.espp||0)+(r.ibmStocks||0), ave:r=>r.avenue||0, btc:r=>r.data>=BTC_INI?(r.bitcoin||0):0, td:r=>r.tdIpca||0};
+function ivWalk(){   // valor, aporte líquido e equivalente no CDI por quinzena
+  const R=rows(), W={};
+  // na estreia da Avenue o dinheiro veio da venda de IBM: a venda vale o que chegou lá, não a cotação do fim da quinzena
+  const iT=R.findIndex(r=>ivVal.ave(r)>0);
+  for(const c of ['ibm','ave','btc','td']){
+    let q=0, cot=0, inv=0, v0=0; W[c]=R.map((r,i)=>{
+      const v=ivVal[c](r), cdi=ivAt('cdi',r.data); let base;
+      if(c==='td') base = v0>0 && v>0 ? v : 0;
+      else { const p=ivPreco(c,r); base=q*p; q=v/p; if(c==='ibm' && i===iT && base-v>0.5*ivVal.ave(r)) base=v+ivVal.ave(r); }
+      const fl=v-base, g=v0>0 ? base/v0 : null; cot+=fl/cdi; inv+=fl;
+      const o={d:r.data, v, v0, g, inv, cdi:cot*cdi}; v0=v; return o; });
+  }
+  W.rv=R.map((r,i)=>{ const P=['ibm','ave','btc'].map(c=>W[c][i]), s=k=>P.reduce((a,x)=>a+x[k],0), v0=s('v0');
+    return {d:r.data, v:s('v'), v0, inv:s('inv'), cdi:s('cdi'), g: v0>0 ? P.reduce((a,x)=>a+(x.v0>0?x.v0*x.g:0),0)/v0 : null}; });
+  // carteira toda (estimada): renda fixa sem marcação = CDI
+  W.tot=R.map((r,i)=>{ if(!i) return {g:null}; const a=R[i-1], cd=ivAt('cdi',r.data)/ivAt('cdi',a.data), rf=(a.itau||0)+(a.nubank||0), br=ivMix(a).br;
+    const v0=rf+br+W.rv[i].v0+W.td[i].v0; if(!v0) return {g:null};
+    return {g:(rf*cd + br*ivAt('ibov',r.data)/ivAt('ibov',a.data) + (W.rv[i].v0>0?W.rv[i].v0*W.rv[i].g:0) + (W.td[i].v0>0?W.td[i].v0*W.td[i].g:0))/v0}; });
+  return W;
+}
+let ivBound=false;
+async function renderInvest(){
+  if(!S.data) return;
+  if(!IV.ix) try { const r=await fetch('indices.json?t='+new Date().toISOString().slice(0,10)); if(!r.ok) throw 0; IV.ix=await r.json(); }
+    catch { $('#ivSub').textContent='Não consegui carregar o histórico do CDI agora. Recarregue a página.'; return; }
+  if(!ivBound){ ivBound=true;
+    $('#ivCls').innerHTML=Object.entries(IVK).map(([k,l])=>`<button data-c="${k}" class="${k===IV.cls?'on':''}">${l}</button>`).join('');
+    $$('#ivCls button').forEach(b=>b.onclick=()=>{ IV.cls=b.dataset.c; seg('#ivCls',b); ivChartCdi(); });
+    $$('#ivRange button').forEach(b=>b.onclick=()=>{ IV.range=+b.dataset.r; seg('#ivRange',b); ivAloc(); });
+    $('#ivInc').innerHTML='<span class="note">Incluir:</span>'+['prev','fgts','res'].map(k=>`<label class="ivck"><input type="checkbox" data-k="${k}" ${IV.inc[k]?'checked':''}> ${IVC[k].l}</label>`).join('');
+    $$('#ivInc input').forEach(x=>x.onchange=()=>{ IV.inc[x.dataset.k]=x.checked; ivAloc(); ivHoje(); });
+  }
+  IV.W=ivWalk(); ivHero(); ivHoje(); ivChartCdi(); ivTabela(); ivAloc(); ivRet();
+}
+function ivHero(){
+  const W=IV.W, i=W.rv.length-1, L=W.rv[i], d=L.v-L.cdi, ini=W.rv.find(x=>x.v>0);
+  if(!ini){ $('#ivSub').textContent='Ainda não há renda variável registrada.'; return; }
+  $('#ivBadge').textContent=`${mesL(ini.d.slice(0,7))} a ${dBR(L.d)}`;
+  $('#ivDif').textContent=sgn(d); $('#ivDif').className='big num '+cls(d);
+  $('#ivSub').innerHTML=`${d>=0?'a mais':'a menos'} do que se cada aporte em IBM, Avenue e Bitcoin tivesse ido para o CDI. Você tem <b>${brl0(L.v)}</b>; no CDI teria <b>${brl0(L.cdi)}</b>.`;
+  $('#ivChips').innerHTML=['ibm','ave','btc','td'].filter(c=>W[c][i].v>0).map(c=>{ const x=W[c][i], e=x.v-x.cdi;
+    return `<div class="chip"><small>${IVK[c]}</small><b class="num ${cls(e)}">${sgn(e)}</b><span style="font-size:12px;color:var(--muted)">vs. CDI</span></div>`; }).join('');
+}
+function ivHoje(){
+  const o=ivMix(last()), K=ivKeys(), t=K.reduce((s,k)=>s+o[k],0);
+  const y=new Date(last().data); y.setFullYear(y.getFullYear()-1); const a=findAtOrBefore(y.toISOString().slice(0,10)), oa=a&&ivMix(a), ta=oa&&K.reduce((s,k)=>s+oa[k],0);
+  $('#ivTot').textContent=brl0(t);
+  $('#ivLeg').innerHTML=K.filter(k=>o[k]>0||k==='br').sort((x,z)=>o[z]-o[x]).map(k=>`<div><i style="background:${IVC[k].col}"></i><span>${IVC[k].l}</span><b class="num">${p1(o[k]/t)}</b><small class="num" style="color:var(--dim);width:86px;text-align:right">${brl0(o[k])}</small></div>`).join('')
+    + (oa ? `<div style="border-top:1px solid var(--line);padding-top:10px"><span>Renda variável: <b style="color:var(--text)">${p1((o.br+o.ext+o.btc)/t)}</b>, contra ${p1((oa.br+oa.ext+oa.btc)/ta)} há 12 meses. ${(()=>{ const L=last(), ib=ivVal.ibm(L)+(S.data.avenueMix?.ibmUsd||0)*(L.ibmUsd||0)*(L.dolar||0), rv=o.br+o.ext+o.btc; return rv?`IBM é ${p1(ib/rv)} dela.`:''; })()}</span></div>` : '');
+}
+function ivChartCdi(){
+  const all=IV.W[IV.cls], i0=all.findIndex(x=>x.v>0); if(i0<0) return; const X=all.slice(i0);
+  mk('cIvCdi',{type:'line',data:{labels:X.map(x=>mesL(x.d.slice(0,7))),datasets:[
+    {label:IV.cls==='rv'?'Sua renda variável':IVK[IV.cls],data:X.map(x=>x.v),borderColor:'#34d399',backgroundColor:'#34d399',tension:.2,pointRadius:0,borderWidth:2.2},
+    {label:'Mesmo dinheiro no CDI',data:X.map(x=>x.cdi),borderColor:'#fbbf24',backgroundColor:'#fbbf24',borderDash:[6,4],tension:.2,pointRadius:0,borderWidth:2},
+    {label:'Aportes menos resgates',data:X.map(x=>x.inv),borderColor:'#8a95b3',backgroundColor:'#8a95b3',borderDash:[2,3],tension:0,pointRadius:0,borderWidth:1.5}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{usePointStyle:true,pointStyle:'line',font:{size:MOB()?10.5:12}}},
+      tooltip:{callbacks:{title:c=>dBR(X[c[0].dataIndex].d),label:c=>` ${c.dataset.label}: ${brl0(c.raw)}`,footer:c=>{ const x=X[c[0].dataIndex]; return 'Diferença: '+sgn(x.v-x.cdi); }}}},
+    scales:{x:{ticks:{maxTicksLimit:MOB()?4:8,maxRotation:0},grid:{display:false}},y:yMoney}}});
+}
+function ivTabela(){
+  const W=IV.W, i=W.rv.length-1;
+  $('#ivTab').innerHTML='<tr><th>Investimento</th><th class="r">Desde</th><th class="r">Vale hoje</th><th class="r">No CDI seria</th><th class="r">Diferença</th></tr>'
+    +['ibm','ave','btc','rv','td'].map(c=>{ const x=W[c][i], a=W[c].find(z=>z.v>0); if(!a) return ''; const e=x.v-x.cdi, b=c==='rv';
+      return `<tr${b?' style="font-weight:700"':''}><td>${b?'Total renda variável':c==='ibm'?'IBM (ESPP + ações)':IVK[c]}</td><td class="r num">${mesL(a.d.slice(0,7))}</td><td class="r num">${brl0(x.v)}</td><td class="r num">${brl0(x.cdi)}</td><td class="r num ${cls(e)}">${sgn(e)}</td></tr>`; }).join('');
+}
+function ivAloc(){
+  let R=rows(); const K=ivKeys();
+  if(IV.range){ const d=new Date(last().data); d.setFullYear(d.getFullYear()-IV.range); const iso=d.toISOString().slice(0,10); R=R.filter(r=>r.data>=iso); }
+  const sh=r=>{ const o=ivMix(r), t=K.reduce((s,k)=>s+o[k],0)||1; return K.map(k=>o[k]/t); }, M=R.map(sh);
+  const vis=K.map((k,j)=>j).filter(j=>M.some(m=>m[j]>0));
+  mk('cIvAloc',{type:'line',data:{labels:R.map(r=>mesL(r.data.slice(0,7))),datasets:vis.map(j=>({label:IVC[K[j]].l,data:M.map(m=>m[j]),backgroundColor:IVC[K[j]].col+'bb',borderColor:'#121a30',borderWidth:1.5,fill:true,pointRadius:0,tension:0}))},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7,font:{size:11}}},tooltip:{filter:c=>c.raw>0,callbacks:{title:c=>c.length?dBR(R[c[0].dataIndex].data):'',label:c=>` ${c.dataset.label}: ${p1(c.raw)}`}}},
+    scales:{x:{ticks:{maxTicksLimit:MOB()?4:8,maxRotation:0},grid:{display:false}},y:{stacked:true,min:0,max:1,ticks:{callback:v=>Math.round(v*100)+'%'},grid:{color:'rgba(36,48,79,.5)'}}}}});
+  const Y=yearEnds().reverse();
+  $('#ivAno').innerHTML=`<tr><th>Fim do ano</th>${K.map(k=>`<th class="r">${IVC[k].l}</th>`).join('')}<th class="r">Renda variável</th></tr>`
+    +Y.map(([y,r])=>{ const m=sh(r), f=k=>m[K.indexOf(k)]||0; return `<tr><td>${y}</td>${m.map(v=>`<td class="r num">${v?p1(v):'—'}</td>`).join('')}<td class="r num">${f('out')>0?'<span style="color:var(--dim)">sem detalhe</span>':`<b>${p1(f('br')+f('ext')+f('btc'))}</b>`}</td></tr>`; }).join('');
+}
+function ivRet(){
+  const R=rows(), W=IV.W, Y={};
+  R.forEach((r,i)=>{ if(i) (Y[r.data.slice(0,4)]??=[]).push(i); });
+  const ch=(c,I)=>I.reduce((a,i)=>a*(W[c][i].g??1),1)-1;
+  const cel=(v,c)=>v==null?'<td class="r num" style="color:var(--dim)">—</td>':`<td class="r num ${c==null?'':cls(v-c)}">${p1s(v)}</td>`;
+  $('#ivRet').innerHTML='<tr><th>Ano</th><th class="r">CDI</th><th class="r">Sua renda variável</th><th class="r">Carteira toda</th><th class="r">Ibovespa</th><th class="r">S&amp;P 500</th><th class="r">Bitcoin</th></tr>'
+    +Object.keys(Y).sort().reverse().map(y=>{ let I=Y[y]; const J=I.filter(i=>W.rv[i].g!=null), tem=J.length>0; if(tem) I=J;
+      const a=R[I[0]-1].data, b=R[I[I.length-1]].data, q=k=>ivAt(k,b)/ivAt(k,a), u=q('usd'), cdi=q('cdi')-1, parc=tem && a>y+'-01-31';
+      return `<tr><td>${y}${parc?` <span style="color:var(--dim)">(desde ${mesL(a.slice(0,7))})</span>`:''}</td><td class="r num"><b>${p1s(cdi)}</b></td>${cel(tem?ch('rv',I):null,cdi)}${cel(tem?ch('tot',I):null,cdi)}${cel(q('ibov')-1,cdi)}${cel(q('sp500')*u-1,cdi)}${cel(q('btc')*u-1,cdi)}</tr>`; }).join('');
 }
 
 /* ================= cartão ================= */
