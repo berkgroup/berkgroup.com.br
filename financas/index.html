@@ -208,6 +208,11 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--card);z-in
 #gate label.lem{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:14px;margin:14px 0}
 #gate button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--acc);color:#06281c;font-weight:700;font-size:15px;cursor:pointer}
 #gate button:disabled{opacity:.6} #gate .er{color:var(--neg);font-size:14px;min-height:20px;margin-top:10px}
+.olho{width:34px;height:34px;border-radius:9px;display:inline-grid;place-items:center;color:var(--muted);flex:none}.olho:hover{color:var(--text);background:var(--card2)}
+.olho svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.olho .risco{display:none}body.oculto .olho .risco{display:inline}body.oculto .olho{color:var(--acc2)}
+.card h3 .olho{margin:-8px 0 -8px 2px;vertical-align:middle}
+body.oculto :is(.fa,#f_passarimMercado,#f_passarimSaldo,#f_obs,#prVal,#ao_aporte,#ao_extra,#ao_renda,#b_valor,#b_obs){-webkit-text-security:disc}
 body.locked{overflow:hidden} body.locked>*:not(#gate){visibility:hidden}
 </style>
 </head>
@@ -233,7 +238,7 @@ body.locked{overflow:hidden} body.locked>*:not(#gate){visibility:hidden}
     <button data-v="boletos"><i>🧾</i><span>Boletos</span></button>
     <button data-v="config"><i>⚙️</i><span>Ajustes</span></button>
   </nav>
-  <div class="hright"><div class="sync"><i class="dot" id="liveDot"></i><span class="t" id="liveTxt">cotações…</span></div>
+  <div class="hright"><div class="sync"><i class="dot" id="liveDot"></i><span class="t" id="liveTxt">cotações…</span></div><button class="olho" type="button" aria-label="Ocultar valores" title="Ocultar valores" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 4l16 16"/></svg></button>
 </div>
 </div></header>
 
@@ -242,7 +247,7 @@ body.locked{overflow:hidden} body.locked>*:not(#gate){visibility:hidden}
 <section id="v-overview">
   <div class="grid g-hero mb">
     <div class="card hero">
-      <h3><span>Patrimônio total</span>
+      <h3><span>Patrimônio total<button class="olho" type="button" aria-label="Ocultar valores" title="Ocultar valores" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 4l16 16"/></svg></button></span>
         <div class="seg" id="segPass"><button data-p="1" class="on">Com Imóvel</button><button data-p="0">Sem</button></div></h3>
       <div class="big num" id="heroVal">—</div>
       <div class="sub" id="heroSub">—</div>
@@ -541,11 +546,14 @@ const fBRL0 = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',max
 const fUSD = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'USD'});
 const fUSD0 = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'USD',maximumFractionDigits:0});
 const fCmp = new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1});
-const brl = v => v==null||isNaN(v) ? '—' : fBRL.format(v);
-const brl0 = v => v==null||isNaN(v) ? '—' : fBRL0.format(v);
-const cmp = v => 'R$ ' + fCmp.format(v);
+/* olhinho: com S.hide ligado, todo valor em R$ que passa por brl/brl0/cmp/sgn sai mascarado (cotações e % continuam) */
+const OCULTO = 'R$ ••••';
+const brl = v => v==null||isNaN(v) ? '—' : S.hide ? OCULTO : fBRL.format(v);
+const brl0 = v => v==null||isNaN(v) ? '—' : S.hide ? OCULTO : fBRL0.format(v);
+const cmp = v => S.hide ? OCULTO : 'R$ ' + fCmp.format(v);
+const livre = s => S.hide && s ? '••••' : s;   // texto livre (observações) pode citar valores
 const pct = v => v==null||!isFinite(v) ? '—' : (v>=0?'+':'') + (v*100).toFixed(2).replace('.',',') + '%';
-const sgn = v => (v>=0?'+':'−') + fBRL0.format(Math.abs(v));
+const sgn = v => (v>=0?'+':'−') + (S.hide ? OCULTO : fBRL0.format(Math.abs(v)));
 const cls = v => v>=0 ? 'up' : 'down';
 const dBR = iso => { const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; };
 const parseNum = s => { if(s==null) return null; s=String(s).trim(); if(!s) return null;
@@ -569,7 +577,7 @@ const XTRA = () => STOCKS().filter(a=>a.key!=='ibmUsd');                // açõ
 /* ================= state ================= */
 const te=new TextEncoder();
 const toB64 = buf => { const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); };
-const S = { sim:{on:false}, dirty:new Set(), data:null, withPass:true, range:3, quote:'ibmUsd', charts:{}, live:{}, editDate:null, editB:null };
+const S = { hide:localStorage.getItem('fin.oculto')==='1', sim:{on:false}, dirty:new Set(), data:null, withPass:true, range:3, quote:'ibmUsd', charts:{}, live:{}, editDate:null, editB:null };
 const rows = () => { const P=S.data.patrimonio;
   for(const r of P) if(r.passarimImovel==null && r.total!=null && r.semPassarim!=null){   // líquido do imóvel = coluna R (Total − s/ imóvel − reserva)
     const v=+(r.total-r.semPassarim-(r.passarim||0)).toFixed(2); r.passarimImovel = Math.abs(v)<0.01 ? 0 : v; }
@@ -689,6 +697,7 @@ function factors(base, px){
 
 /* ================= render: overview ================= */
 function boot(){
+  olho(); $$('.olho').forEach(b=>b.onclick=alternaOlho);
   $$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
   $$('#segPass button').forEach(b=>b.onclick=()=>{ S.withPass=b.dataset.p==='1'; seg('#segPass',b); renderOverview(); });
   $('#simOn').onchange=e=>{ S.sim.on=e.target.checked; renderTickers(); renderEstimate(); };
@@ -699,6 +708,15 @@ function boot(){
   bindImovel(); renderOverview(); renderHistory(); resetForm(); renderBoletos(); renderConfig();
   document.fonts?.ready.then(()=>renderOverview());   // remede os rótulos depois que a fonte carrega
   fetchLive(); setInterval(fetchLive, 300000);
+}
+function olho(){   // aplica o estado do olhinho nos botões e nos campos
+  document.body.classList.toggle('oculto', S.hide);
+  $$('.olho').forEach(b=>{ b.title=S.hide?'Mostrar valores':'Ocultar valores'; b.setAttribute('aria-label','Ocultar valores'); b.setAttribute('aria-pressed',S.hide); });
+}
+function alternaOlho(){
+  S.hide=!S.hide; localStorage.setItem('fin.oculto', S.hide?'1':'0'); olho();
+  const y=scrollY; renderOverview(); renderHistory(); renderBoletos(); updTotals();
+  show($('#nav button.on').dataset.v); scrollTo(0,y);   // redesenha a aba aberta
 }
 function seg(sel,b){ $$(sel+' button').forEach(x=>x.classList.toggle('on',x===b)); }
 function show(v){ $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $$('main>section').forEach(s=>s.classList.toggle('hidden', s.id!=='v-'+v)); window.scrollTo(0,0); if(v==='imovel') renderImovel(); if(v==='cartao') renderCartao(); if(v==='apos') renderApos(); }
@@ -860,7 +878,7 @@ function renderTickers(){
     if(on){ badge.className='badge sim'; badge.textContent='simulado'; }
     else if(live?.chg!=null){ badge.className='badge '+cls(live.chg); badge.textContent=pct(live.chg)+' hoje'; }
     else { badge.className='badge hidden'; }
-    const brlBtc = t.k==='btc' && eff('btc') && eff('usd') ? `≈ ${brl0(eff('btc').v*eff('usd').v)} · ` : '';
+    const brlBtc = t.k==='btc' && eff('btc') && eff('usd') ? `≈ ${fBRL0.format(eff('btc').v*eff('usd').v)} · ` : '';
     q('meta').innerHTML = (base?`Registrado em ${dBR(L.data)}: ${t.fmt(base)} · <span class="${vs!=null?cls(vs):''}">${pct(vs)}</span>`:'')
       + (live ? `<br>${brlBtc}${on?`ao vivo: ${t.fmt(live.v)}`:`fonte: ${live.src}${when(live)}`}` : '');
     q('sim').classList.toggle('hidden', !on);
@@ -1030,8 +1048,8 @@ async function renderCartao(){
   const td=v=>`<td class="num" style="text-align:right">${v!=null?brl(v):'—'}</td>`;
   $('#cTable').innerHTML=`<tr><th>Vencimento</th><th style="text-align:right">${P.gus}</th><th style="text-align:right">${P.deh}</th><th style="text-align:right">Taxas</th><th style="text-align:right">Total</th><th style="text-align:right">vs. anterior</th></tr>`+
     F.slice().reverse().map(f=>{ const i=ok.indexOf(f), p=i>0?ok[i-1].total:null, t=f.total;
-      return `<tr><td>${mesL(f.mes)}${f.obs?' <small style="color:var(--dim)" title="'+esc(f.obs)+'">*</small>':''}</td>${td(f.gus)}${td(f.deh)}${td(f.outros)}<td class="num" style="text-align:right"><b>${t!=null?brl(t):'—'}</b></td><td class="num ${t!=null&&p?(t>p?'down':'up'):''}" style="text-align:right">${t!=null&&p?pct(t/p-1):'—'}</td></tr>`; }).join('');
-  $('#cNota').textContent = (C.nota||'')+' Divisão por pessoa a partir de jan/26; antes disso só o total.';
+      return `<tr><td>${mesL(f.mes)}${f.obs?' <small style="color:var(--dim)" title="'+esc(livre(f.obs))+'">*</small>':''}</td>${td(f.gus)}${td(f.deh)}${td(f.outros)}<td class="num" style="text-align:right"><b>${t!=null?brl(t):'—'}</b></td><td class="num ${t!=null&&p?(t>p?'down':'up'):''}" style="text-align:right">${t!=null&&p?pct(t/p-1):'—'}</td></tr>`; }).join('');
+  $('#cNota').textContent = (livre(C.nota)||'')+' Divisão por pessoa a partir de jan/26; antes disso só o total.';
 }
 function renderFut(){
   const S2=CS.futSort, F=CS.fut.slice().sort((a,b)=>{const x=a[S2.k],y=b[S2.k]; return (typeof x==='string'? x.localeCompare(y) : x-y)*S2.dir;});
@@ -1257,7 +1275,7 @@ function renderHistory(){
     <td class="r num ${d!=null?cls(d):''}">${d!=null?pct(d/p.total):''}</td><td class="r num">${n(semP(r))}</td>
     ${ASSETS.map(a=>`<td class="r num">${n(r[a.k])}</td>`).join('')}
     <td class="r num">${r.dolar!=null?r.dolar.toFixed(2).replace('.',','):''}</td><td class="r num">${r.btcUsd!=null?fUSD0.format(r.btcUsd):''}</td><td class="r num">${r.ibmUsd!=null?fUSD.format(r.ibmUsd):''}</td>${XTRA().map(a=>`<td class="r num">${r[a.key]!=null?fUSD.format(r[a.key]):''}</td>`).join('')}
-    <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;color:var(--muted)" title="${esc(r.obs)}">${esc(r.obs)}</td>
+    <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;color:var(--muted)" title="${esc(livre(r.obs))}">${esc(livre(r.obs))}</td>
     <td><button class="ico" data-ed="${r.data}" title="Editar">✏️</button><button class="ico" data-del="${r.data}" title="Excluir">🗑️</button></td></tr>`; }).join('');
   $$('[data-ed]').forEach(b=>b.onclick=()=>{ const r=rows().find(x=>x.data===b.dataset.ed); S.editDate=r.data; $('#formTitle').textContent='Editando '+dBR(r.data); fillForm(r,r.data); show('form'); });
   $$('[data-del]').forEach(b=>b.onclick=async()=>{
@@ -1283,7 +1301,7 @@ function renderBoletos(){
     $('#b'+dia+'t').textContent=brl(L.reduce((s,x)=>s+x.valor,0));
     $('#b'+dia).innerHTML = L.length ? L.map(x=>`<div class="bitem ${x.pago?'paid':''}">
       <button class="chk ${x.pago?'on':''}" data-pay="${x.id}" title="Marcar como pago">${x.pago?'✓':''}</button>
-      <div><div class="nm">${esc(x.conta)}<span class="resp ${respCls(x.resp)}">${esc(x.resp)}</span></div>${x.obs?`<div class="ob">${esc(x.obs)}</div>`:''}</div>
+      <div><div class="nm">${esc(x.conta)}<span class="resp ${respCls(x.resp)}">${esc(x.resp)}</span></div>${x.obs?`<div class="ob">${esc(livre(x.obs))}</div>`:''}</div>
       <div class="num" style="font-weight:600">${brl(x.valor)}</div>
       <button class="ico" data-bed="${x.id}" title="Editar">✏️</button></div>`).join('') : '<p class="note">Nenhuma conta.</p>';
   }
