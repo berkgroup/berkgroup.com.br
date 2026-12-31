@@ -13,8 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 financas/scripts/cotacoes.py
+      - run: python3 financas/scripts/indices.py   # histórico (CDI, bolsa, dólar), 1x por dia
+        continue-on-error: true
       - run: |
           git config user.name "cotacoes-bot"
           git config user.email "actions@users.noreply.github.com"
           git add financas/quotes.json
+          [ -f financas/indices.json ] && git add financas/indices.json
           git diff --cached --quiet || (git commit -m "Atualiza cotações" && git pull --rebase && git push)
